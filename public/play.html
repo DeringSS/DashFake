@@ -39,7 +39,11 @@
     </div>
     <div class="topbar-meta">
       <span class="pill pill-room" id="player-score-pill">0 pts</span>
-      <button id="player-mute-btn" class="btn btn-ghost" type="button">🔊</button>
+      <button id="player-mute-btn" class="btn btn-ghost" type="button" aria-label="Alternar audio">
+        <svg class="svg-icon svg-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 010 7.07"/><path d="M19.07 4.93a10 10 0 010 14.14"/>
+        </svg>
+      </button>
     </div>
   </header>
 
@@ -51,7 +55,7 @@
           <svg class="cyber-icon-inline" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
             <path d="M12 11c0 3.517-1.009 6.799-2.753 9.571m-3.44-2.04l.054-.09A13.916 13.916 0 008 11a4 4 0 118 0c0 1.017-.07 2.019-.203 3m-2.118 6.844A21.88 21.88 0 0015.171 17m3.839 1.132c.645-2.266.99-4.659.99-7.132A8 8 0 008 4.07M3 15.364c.64-1.319 1-2.8 1-4.364 0-1.457.39-2.823 1.07-4"/>
           </svg>
-          // ACCESO AL SISTEMA SEGURO · UTN
+          <span>// ACCESO AL SISTEMA SEGURO · UTN</span>
         </div>
         <h1 style="margin: 8px 0 4px; font-size: 1.55rem;">AUTENTICACIÓN DE AGENTE</h1>
         <p style="margin: 0; color: var(--text-soft);" id="join-room-subtitle">
@@ -60,7 +64,7 @@
       </div>
 
       <form id="join-form">
-        <label style="font-weight: 800; font-size: 0.92rem; color: var(--neon-pink);">Insignia biométrica / avatar</label>
+        <label style="font-weight: 800; font-size: 0.92rem; color: var(--neon-pink);">Selecciona tu personaje de agente</label>
         <div id="avatar-picker" class="avatar-picker"></div>
 
         <label for="player-name-input" style="font-weight: 800; font-size: 0.92rem; color: var(--neon-cyan); display: block; margin-bottom: 6px;">
@@ -79,16 +83,24 @@
         <div id="join-error" class="hidden" style="margin-top: 12px; background: rgba(255,42,95,0.25); border: 1px solid #FF2A5F; color: #ffd4df; padding: 10px 12px; border-radius: 6px; font-weight: 700;"></div>
 
         <button id="join-submit-btn" class="btn btn-primary" type="submit" style="width: 100%; margin-top: 16px; font-size: 1.05rem; padding: 15px;">
-          🔓 INICIAR ACCESO
+          <svg class="svg-icon svg-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 019.9-1"/>
+          </svg>
+          <span>INICIAR ACCESO</span>
         </button>
       </form>
     </section>
 
     <!-- WAITING IN LOBBY -->
-    <section id="p-view-waiting" class="card-glass hidden" style="text-align: center; padding: 38px 22px;">
-      <div id="wait-avatar" style="font-size: 4rem;">🕵️</div>
-      <h1 id="wait-name" style="margin: 8px 0 4px; font-size: 1.7rem;">Agente</h1>
-      <div class="pill pill-room" style="margin: 10px auto;">🛡️ CONEXIÓN CIFRADA ESTABLECIDA</div>
+    <section id="p-view-waiting" class="card-glass hidden" style="text-align: center; padding: 34px 22px;">
+      <div id="wait-avatar" class="wait-avatar-slot"></div>
+      <h1 id="wait-name" style="margin: 10px 0 4px; font-size: 1.7rem;">Agente</h1>
+      <div class="pill pill-room" style="margin: 10px auto;">
+        <svg class="svg-icon svg-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <path d="M12 2L4 5v6.09c0 5.05 3.41 9.76 8 10.91 4.59-1.15 8-5.86 8-10.91V5l-8-3z"/><path d="M9 12l2 2 4-4"/>
+        </svg>
+        <span>CONEXIÓN CIFRADA ESTABLECIDA</span>
+      </div>
       <p style="margin: 16px 0 8px; font-size: 1.1rem; color: var(--text-main);">
         Esperando que el anfitrión presione <strong>Comenzar</strong>...
       </p>
@@ -133,7 +145,7 @@
       <div id="player-options-grid" class="options-grid"></div>
 
       <div id="player-locked-box" class="feedback-banner locked hidden" style="margin-top: 16px;">
-        <div style="font-size: 2rem;">🔒</div>
+        <div id="player-locked-icon" class="feedback-icon-slot"></div>
         <h2 style="margin: 6px 0 4px;">PAQUETE ENVIADO</h2>
         <p style="margin: 0; color: var(--text-soft);">Esperando validación del servidor central...</p>
       </div>
@@ -142,35 +154,58 @@
     <!-- PLAYER RESULT FEEDBACK -->
     <section id="p-view-result" class="hidden">
       <div id="p-result-banner" class="feedback-banner">
-        <div id="p-result-icon" style="font-size: 3rem;">🛡️</div>
+        <div class="result-visual-row">
+          <div id="p-result-avatar" class="result-avatar-slot"></div>
+          <div id="p-result-icon" class="feedback-icon-slot"></div>
+        </div>
         <h1 id="p-result-title" style="margin: 8px 0 4px;">ACCESO CONCEDIDO</h1>
         <div id="p-result-points" class="mono" style="font-size: 1.55rem; font-weight: 900;">+850 pts</div>
-        <div id="p-result-rank" class="mono" style="margin-top: 10px; font-weight: 700;">Puesto #1 · Racha 🔥 2</div>
+        <div id="p-result-rank" class="mono" style="margin-top: 10px; font-weight: 700;">Puesto #1 · Racha 2</div>
       </div>
 
       <div class="card-white" style="margin-top: 16px;">
-        <div style="font-weight: 800; color: var(--neon-cyan); margin-bottom: 6px;">💡 ANÁLISIS DE CIBERSEGURIDAD</div>
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:10px;">
+          <div style="display:flex; align-items:center; gap:8px; font-weight:800; color: var(--neon-cyan);">
+            <svg class="svg-icon svg-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><circle cx="12" cy="8" r="0.7" fill="currentColor"/>
+            </svg>
+            <span>ANÁLISIS DE CIBERSEGURIDAD</span>
+          </div>
+          <span id="p-result-pdf-section" class="pill pill-room">Sección PDF</span>
+        </div>
         <div id="p-result-explanation" style="color: var(--text-main); line-height: 1.45;"></div>
+        <div id="p-result-signals" class="signals-box hidden"></div>
       </div>
     </section>
 
     <!-- PLAYER SECURITY REPORT / FINAL PODIUM -->
     <section id="p-view-podium" class="hidden" style="text-align: center;">
       <div id="p-podium-hero" class="card-glass" style="padding: 28px 20px; margin-bottom: 18px;">
-        <div class="terminal-banner">📊 REPORTE DE SEGURIDAD INDIVIDUAL</div>
-        <div id="p-podium-medal" style="font-size: 4rem;">🏆</div>
-        <h1 id="p-podium-headline" style="margin: 8px 0 4px;">¡Evaluación completada!</h1>
+        <div class="terminal-banner">
+          <svg class="svg-icon svg-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/>
+          </svg>
+          <span>REPORTE DE SEGURIDAD INDIVIDUAL</span>
+        </div>
+        <div id="p-podium-medal" class="podium-hero-icon"></div>
+        <h1 id="p-podium-headline" style="margin: 8px 0 4px;">Evaluación completada</h1>
         <div id="p-podium-stats" class="mono" style="font-size: 1.15rem; font-weight: 800; color: var(--neon-cyan);"></div>
       </div>
 
       <div class="card-white" style="text-align: left;">
-        <h3 style="margin: 0 0 12px;">🥇 Top 3 · Cuadro de Honor</h3>
+        <h3 style="margin: 0 0 12px; display:flex; align-items:center; gap:8px;">
+          <svg class="svg-icon svg-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path d="M6 9H4.5a2.5 2.5 0 010-5H6"/><path d="M18 9h1.5a2.5 2.5 0 000-5H18"/><path d="M4 22h16"/><path d="M18 2H6v7a6 6 0 0012 0V2z"/>
+          </svg>
+          <span>Top 3 · Cuadro de Honor</span>
+        </h3>
         <div id="p-podium-top3" class="leaderboard-list"></div>
       </div>
     </section>
   </main>
 
   <script src="/socket.io/socket.io.js"></script>
+  <script src="/characters.js"></script>
   <script src="/media-renderer.js"></script>
   <script src="/play.js"></script>
 </body>

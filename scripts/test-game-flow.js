@@ -1,9 +1,13 @@
 'use strict';
 
 const assert = require('assert');
+const fs = require('fs');
+const path = require('path');
 const { io } = require('socket.io-client');
 const { createApp } = require('../server');
 const { QUESTIONS } = require('../questions');
+
+const ROOT_DIR = path.join(__dirname, '..');
 
 function onceEvent(socket, eventName, timeoutMs = 4000) {
   return new Promise((resolve, reject) => {
@@ -32,7 +36,83 @@ function connectClient(baseUrl) {
   });
 }
 
+function runStaticQualityChecks() {
+  const sourceFiles = [
+    'server.js',
+    'questions.js',
+    'public/host.html',
+    'public/host.js',
+    'public/play.html',
+    'public/play.js',
+    'public/characters.js',
+    'public/media-renderer.js',
+    'public/styles.css'
+  ];
+
+  const emojiRegex = /\p{Extended_Pictographic}/u;
+  for (const rel of sourceFiles) {
+    const full = path.join(ROOT_DIR, rel);
+    const text = fs.readFileSync(full, 'utf8');
+    const emojiMatch = text.match(emojiRegex);
+    assert(
+      !emojiMatch,
+      `Found prohibited emoji "${emojiMatch ? emojiMatch[0] : ''}" in ${rel}`
+    );
+
+    if (rel.startsWith('public/') && rel.endsWith('.js')) {
+      assert(!text.includes('speechSynthesis'), `speechSynthesis must not appear in ${rel}`);
+      assert(!text.includes('videocall'), `videocall must not appear in ${rel}`);
+    }
+  }
+  console.log('✓ Zero emojis, zero speechSynthesis, zero videocall across source files');
+
+  assert.strictEqual(QUESTIONS.length, 10, 'Expected exactly 10 questions');
+  const seenCorrectIndexes = new Set();
+  const verdictTypes = new Set();
+  let voiceCallCount = 0;
+
+  QUESTIONS.forEach((q, idx) => {
+    assert(q.pdfSection && q.pdfSection.length > 5, `Q${idx + 1} missing pdfSection`);
+    assert(Array.isArray(q.signals) && q.signals.length >= 2, `Q${idx + 1} missing signals`);
+    assert.strictEqual(q.options.length, 4, `Q${idx + 1} must have 4 options`);
+    seenCorrectIndexes.add(q.correctIndex);
+    verdictTypes.add(q.verdictType);
+
+    const lengths = q.options.map((opt) => {
+      assert(!/\b(siempre|nunca)\b/i.test(opt), `Q${idx + 1} uses siempre/nunca in "${opt}"`);
+      return opt.length;
+    });
+    const maxLen = Math.max(...lengths);
+    const correctLen = lengths[q.correctIndex];
+    assert(
+      correctLen < maxLen,
+      `Q${idx + 1} correct option (${correctLen} chars) must NOT be the longest (${maxLen} chars)`
+    );
+
+    if (idx >= 5) {
+      assert(q.media, `Q${idx + 1} must include media simulation`);
+      assert.strictEqual(
+        q.media.simulationLabel,
+        'Simulación educativa',
+        `Q${idx + 1} must include "Simulación educativa" label`
+      );
+      if (q.media.kind === 'voice_call') {
+        voiceCallCount += 1;
+        assert(q.media.callerId, `Q${idx + 1} voice_call missing callerId`);
+        assert(q.media.audioSrc && q.media.audioSrc.endsWith('.mp3'), `Q${idx + 1} missing audioSrc`);
+      }
+    }
+  });
+
+  assert.strictEqual(seenCorrectIndexes.size, 4, 'All 4 option slots (0..3) must be used');
+  assert(verdictTypes.has('fraud') && verdictTypes.has('legit'), 'Scenarios must mix fraud & legit');
+  assert.strictEqual(voiceCallCount, 3, 'Expected 3 voice_call questions');
+  console.log('✓ Questions pass anti-bias, PDF grounding, mixed fraud/legit, and voice-call checks');
+}
+
 async function runTests() {
+  runStaticQualityChecks();
+
   const { server, closeAll } = createApp({ countdownMs: 40 });
   await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
   const { port } = server.address();
@@ -40,14 +120,16 @@ async function runTests() {
 
   const sockets = [];
   try {
-    // 1. Verify HTTP endpoints
+    // 1. Verify HTTP endpoints, characters.js & neural audio assets
     const httpChecks = [
       '/',
       '/host',
       '/sala/DEEP26',
       '/api/health',
       '/api/network-info',
-      `/api/qr?url=${encodeURIComponent(`${baseUrl}/sala/DEEP26`)}`
+      `/api/qr?url=${encodeURIComponent(`${baseUrl}/sala/DEEP26`)}`,
+      '/characters.js',
+      '/media-renderer.js'
     ];
     for (const route of httpChecks) {
       const resp = await fetch(`${baseUrl}${route}`);
@@ -57,7 +139,14 @@ async function runTests() {
         assert(json.dataUrl.startsWith('data:image/png;base64,'), 'QR dataUrl invalid');
       }
     }
-    console.log('✓ HTTP routes & QR endpoint verified (200 OK)');
+
+    for (const audioPath of ['/assets/audio/call-1.mp3', '/assets/audio/call-2.mp3', '/assets/audio/call-3.mp3']) {
+      const resp = await fetch(`${baseUrl}${audioPath}`);
+      assert.strictEqual(resp.status, 200, `Expected 200 on ${audioPath}`);
+      const buf = Buffer.from(await resp.arrayBuffer());
+      assert(buf.length > 15000, `Audio ${audioPath} too small (${buf.length} bytes)`);
+    }
+    console.log('✓ HTTP routes, QR, character module & 3 neural MP3 files verified (200 OK)');
 
     // 2. Host connects and initializes room
     const host = await connectClient(baseUrl);
@@ -70,12 +159,12 @@ async function runTests() {
     const roomCode = hostState.roomCode;
     console.log(`✓ Host initialized room ${roomCode}`);
 
-    // 3. Join 4 players (2 via empty roomCode auto-binding, 2 via explicit roomCode)
+    // 3. Join 4 players using illustrated character IDs
     const specs = [
-      { name: 'Ana', avatar: '🕵️', useCode: false, correctUntil: 10 },
-      { name: 'Luis', avatar: '🛡️', useCode: true, correctUntil: 8 },
-      { name: 'Sofía', avatar: '🦊', useCode: false, correctUntil: 6 },
-      { name: 'Carlos', avatar: '🤖', useCode: true, correctUntil: 3 }
+      { name: 'Ana', avatar: 'agent-1', useCode: false, correctUntil: 10 },
+      { name: 'Luis', avatar: 'agent-2', useCode: true, correctUntil: 8 },
+      { name: 'Sofía', avatar: 'agent-3', useCode: false, correctUntil: 6 },
+      { name: 'Carlos', avatar: 'agent-4', useCode: true, correctUntil: 3 }
     ];
 
     const players = [];
@@ -90,15 +179,16 @@ async function runTests() {
       });
       const joined = await joinedPromise;
       assert.strictEqual(joined.roomCode, roomCode);
+      assert.strictEqual(joined.avatar, spec.avatar);
       players.push({ ...spec, sock, playerId: joined.playerId });
     }
-    console.log('✓ 4 participants joined directly via link/room binding');
+    console.log('✓ 4 participants joined with cyberpunk character IDs');
 
     // 4. Duplicate name check
     const dupSock = await connectClient(baseUrl);
     sockets.push(dupSock);
     const dupErrPromise = onceEvent(dupSock, 'player:error');
-    dupSock.emit('player:join', { roomCode, name: 'ana', avatar: '⚡' });
+    dupSock.emit('player:join', { roomCode, name: 'ana', avatar: 'agent-5' });
     const dupErr = await dupErrPromise;
     assert(dupErr.message.includes('uso'), 'Expected duplicate name rejection');
     dupSock.disconnect();
@@ -112,7 +202,7 @@ async function runTests() {
     reconnectedSock.emit('player:join', {
       roomCode,
       name: 'Ana',
-      avatar: '🕵️',
+      avatar: 'agent-1',
       playerId: players[0].playerId
     });
     const rejoined = await rejoinedPromise;
@@ -134,14 +224,15 @@ async function runTests() {
       assert.strictEqual(QUESTIONS[qi].durationSec, expectedDuration, `Q${qi + 1} durationSec must be ${expectedDuration}`);
       assert.strictEqual(playerQuestionPayload.durationSec, expectedDuration, `Emitted Q${qi + 1} durationSec must be ${expectedDuration}`);
       assert.strictEqual(playerQuestionPayload.questionIndex, qi);
-      assert.strictEqual(playerQuestionPayload.correctIndex, undefined, 'correctIndex must not leak to players!');
+      assert.strictEqual(playerQuestionPayload.correctIndex, undefined, 'correctIndex must not leak!');
+      assert.strictEqual(playerQuestionPayload.signals, undefined, 'signals must not leak before answering!');
+      assert.strictEqual(playerQuestionPayload.verdictType, undefined, 'verdictType must not leak!');
 
       const resultsPromises = [
         onceEvent(host, 'game:results'),
         ...players.map((p) => onceEvent(p.sock, 'game:player-result'))
       ];
 
-      // Submit answers staggered so Ana finishes strictly faster than Luis on Q1 for speed-bonus verification
       for (let pi = 0; pi < players.length; pi += 1) {
         const p = players[pi];
         const q = QUESTIONS[qi];
@@ -156,7 +247,12 @@ async function runTests() {
       const [hostRes, ...playerResList] = await Promise.all(resultsPromises);
       assert.strictEqual(hostRes.questionIndex, qi);
       assert.strictEqual(hostRes.answeredCount, 4);
+      assert(hostRes.pdfSection, 'Host results missing pdfSection');
+      assert(Array.isArray(hostRes.signals) && hostRes.signals.length >= 2, 'Host results missing signals');
       assert.strictEqual(playerResList[0].status, 'correct');
+      assert(playerResList[0].pdfSection, 'Player result missing pdfSection');
+      assert(Array.isArray(playerResList[0].signals) && playerResList[0].signals.length >= 2, 'Player result missing signals');
+
       if (qi === 0) {
         assert(playerResList[0].pointsEarned >= 500 && playerResList[0].pointsEarned <= 1000, 'Q1 base points out of bounds');
         assert(
@@ -169,7 +265,7 @@ async function runTests() {
         host.emit('host:next-question');
       }
     }
-    console.log('✓ All 10 questions played & scored cleanly');
+    console.log('✓ All 10 questions played, signals & PDF sections delivered after answering');
 
     // 7. Advance to Final Top-3 Podium
     const podiumPromises = [
@@ -220,6 +316,6 @@ async function runTests() {
 }
 
 runTests().catch((err) => {
-  console.error('❌ Test failed:', err);
+  console.error('Test failed:', err);
   process.exit(1);
 });

@@ -2,7 +2,7 @@
   'use strict';
 
   const socket = io();
-  const AVATARS = ['🕵️', '🛡️', '🤖', '🦊', '🦉', '🚀', '⚡', '🧠', '🎭', '🔐'];
+  const VALID_AVATARS = window.CyberCharacters.AGENT_IDS;
   const RING_CIRCUMFERENCE = 163.36;
 
   const PLAYER_ID_KEY = 'kahoot_deepfake_player_id';
@@ -49,20 +49,26 @@
   const playerMediaStage = document.getElementById('player-media-stage');
   const playerOptionsGrid = document.getElementById('player-options-grid');
   const playerLockedBox = document.getElementById('player-locked-box');
+  const playerLockedIcon = document.getElementById('player-locked-icon');
 
   const pResultBanner = document.getElementById('p-result-banner');
+  const pResultAvatar = document.getElementById('p-result-avatar');
   const pResultIcon = document.getElementById('p-result-icon');
   const pResultTitle = document.getElementById('p-result-title');
   const pResultPoints = document.getElementById('p-result-points');
   const pResultRank = document.getElementById('p-result-rank');
+  const pResultPdfSection = document.getElementById('p-result-pdf-section');
   const pResultExplanation = document.getElementById('p-result-explanation');
+  const pResultSignals = document.getElementById('p-result-signals');
 
   const pPodiumMedal = document.getElementById('p-podium-medal');
   const pPodiumHeadline = document.getElementById('p-podium-headline');
   const pPodiumStats = document.getElementById('p-podium-stats');
   const pPodiumTop3 = document.getElementById('p-podium-top3');
 
-  let selectedAvatar = sessionStorage.getItem(PLAYER_AVATAR_KEY) || AVATARS[0];
+  const savedAvatar = sessionStorage.getItem(PLAYER_AVATAR_KEY);
+  let selectedAvatar = VALID_AVATARS.includes(savedAvatar) ? savedAvatar : VALID_AVATARS[0];
+  let currentPlayerAvatar = selectedAvatar;
   let hasJoined = false;
   let activeQuestionIndex = -1;
   let countdownInterval = null;
@@ -73,15 +79,36 @@
     playerHeaderSub.textContent = `NODO ${urlRoomCode}`;
   }
 
+  if (playerLockedIcon) {
+    playerLockedIcon.innerHTML = '';
+    playerLockedIcon.appendChild(window.CyberIcons.icon('lock', 'svg-xl'));
+  }
+
   function renderAvatarPicker() {
     avatarPicker.innerHTML = '';
-    AVATARS.forEach((emo) => {
+    window.CyberCharacters.AGENTS.forEach((agent) => {
       const btn = document.createElement('button');
       btn.type = 'button';
-      btn.className = `avatar-opt${emo === selectedAvatar ? ' active' : ''}`;
-      btn.textContent = emo;
+      btn.className = `avatar-opt${agent.id === selectedAvatar ? ' active' : ''}`;
+      btn.setAttribute('data-agent-id', agent.id);
+      btn.setAttribute('aria-pressed', agent.id === selectedAvatar ? 'true' : 'false');
+
+      btn.appendChild(window.CyberCharacters.createPortrait(agent.id, { size: 'sm' }));
+
+      const meta = document.createElement('div');
+      meta.className = 'avatar-opt-meta';
+      const nameEl = document.createElement('span');
+      nameEl.className = 'avatar-opt-name';
+      nameEl.textContent = agent.name;
+      const roleEl = document.createElement('span');
+      roleEl.className = 'avatar-opt-role';
+      roleEl.textContent = agent.role;
+      meta.appendChild(nameEl);
+      meta.appendChild(roleEl);
+      btn.appendChild(meta);
+
       btn.addEventListener('click', () => {
-        selectedAvatar = emo;
+        selectedAvatar = agent.id;
         renderAvatarPicker();
       });
       avatarPicker.appendChild(btn);
@@ -100,7 +127,7 @@
       }
     });
     if (name !== 'question') {
-      window.SoundFX.stopSpeech();
+      window.SoundFX.stopActiveMedia();
     }
   }
 
@@ -133,6 +160,45 @@
       btn.classList.toggle('dimmed', idx !== selectedOption);
     });
     playerLockedBox.classList.remove('hidden');
+  }
+
+  function renderSignalsBox(container, signals, verdictType) {
+    if (!container) return;
+    const list = Array.isArray(signals) ? signals : [];
+    container.innerHTML = '';
+    if (list.length === 0) {
+      container.classList.add('hidden');
+      return;
+    }
+
+    container.className = `signals-box ${verdictType || 'concept'}`;
+    const heading = document.createElement('div');
+    heading.className = 'signals-title';
+
+    let iconName = 'shield';
+    let headingText = 'CLAVES DEL ESCENARIO';
+    if (verdictType === 'fraud') {
+      iconName = 'alertTriangle';
+      headingText = 'SEÑALES QUE DELATABAN EL FRAUDE';
+    } else if (verdictType === 'legit') {
+      iconName = 'shieldCheck';
+      headingText = 'SEÑALES DE COMUNICACIÓN LEGÍTIMA';
+    }
+
+    heading.appendChild(window.CyberIcons.icon(iconName, 'svg-sm'));
+    const hSpan = document.createElement('span');
+    hSpan.textContent = headingText;
+    heading.appendChild(hSpan);
+    container.appendChild(heading);
+
+    const ul = document.createElement('ul');
+    ul.className = 'signals-list';
+    list.forEach((item) => {
+      const li = document.createElement('li');
+      li.textContent = item;
+      ul.appendChild(li);
+    });
+    container.appendChild(ul);
   }
 
   function renderCountdown(payload) {
@@ -177,7 +243,7 @@
 
       const shape = document.createElement('div');
       shape.className = 'option-shape';
-      shape.textContent = window.KahootMedia.SHAPE_ICONS[idx];
+      shape.appendChild(window.KahootMedia.createOptionShapeEl(idx));
 
       const label = document.createElement('div');
       label.textContent = optText;
@@ -238,37 +304,53 @@
 
     pResultTitle.classList.remove('glitch-active');
     pResultBanner.className = 'feedback-banner';
+    pResultIcon.innerHTML = '';
+    pResultAvatar.innerHTML = '';
+
+    let charExpression = 'idle';
     if (payload.status === 'correct') {
       pResultBanner.classList.add('correct');
-      pResultIcon.textContent = '🛡️';
+      pResultIcon.appendChild(window.CyberIcons.icon('shieldCheck', 'svg-xl'));
       pResultTitle.textContent = 'ACCESO CONCEDIDO';
       pResultPoints.textContent = `+${payload.pointsEarned} pts`;
+      charExpression = 'happy';
       window.SoundFX.playCorrect();
     } else if (payload.status === 'wrong') {
       pResultBanner.classList.add('wrong');
-      pResultIcon.textContent = '⛔';
+      pResultIcon.appendChild(window.CyberIcons.icon('xCircle', 'svg-xl'));
       pResultTitle.textContent = 'ACCESO DENEGADO';
       void pResultTitle.offsetWidth;
       pResultTitle.classList.add('glitch-active');
       pResultPoints.textContent = '+0 pts';
+      charExpression = 'alert';
       window.SoundFX.playWrong();
     } else if (payload.status === 'timeout') {
       pResultBanner.classList.add('timeout');
-      pResultIcon.textContent = '⏱️';
+      pResultIcon.appendChild(window.CyberIcons.icon('clock', 'svg-xl'));
       pResultTitle.textContent = 'ACCESO DENEGADO · TIEMPO AGOTADO';
       void pResultTitle.offsetWidth;
       pResultTitle.classList.add('glitch-active');
       pResultPoints.textContent = '+0 pts';
+      charExpression = 'alert';
     } else {
       pResultBanner.classList.add('locked');
-      pResultIcon.textContent = '📊';
+      pResultIcon.appendChild(window.CyberIcons.icon('chart', 'svg-xl'));
       pResultTitle.textContent = 'ESPERANDO SIGUIENTE RONDA';
       pResultPoints.textContent = `${payload.totalScore} pts`;
     }
 
-    const streakTxt = payload.streak >= 2 ? ` · Racha 🔥 ${payload.streak}` : '';
+    pResultAvatar.appendChild(
+      window.CyberCharacters.createPortrait(currentPlayerAvatar, {
+        size: 'md',
+        expression: charExpression
+      })
+    );
+
+    const streakTxt = payload.streak >= 2 ? ` · Racha ${payload.streak}` : '';
     pResultRank.textContent = `Puesto #${payload.rank} de ${payload.totalPlayers}${streakTxt}`;
+    pResultPdfSection.textContent = `Fuente PDF: ${payload.pdfSection || 'PhishingDeepFake.pdf'}`;
     pResultExplanation.textContent = payload.explanation || '';
+    renderSignalsBox(pResultSignals, payload.signals, payload.verdictType);
   }
 
   function renderPodium(payload) {
@@ -276,35 +358,51 @@
     showView('podium');
 
     const me = payload.me;
+    pPodiumMedal.innerHTML = '';
+
     if (me) {
       playerScorePill.textContent = `${me.score} pts`;
       if (me.rank === 1) {
-        pPodiumMedal.textContent = '🥇';
+        pPodiumMedal.appendChild(window.CyberIcons.icon('medal1', 'svg-hero gold'));
         pPodiumHeadline.textContent = '1.er LUGAR · NIVEL ÉLITE';
       } else if (me.rank === 2) {
-        pPodiumMedal.textContent = '🥈';
+        pPodiumMedal.appendChild(window.CyberIcons.icon('medal2', 'svg-hero silver'));
         pPodiumHeadline.textContent = '2.º LUGAR · ANALISTA SENIOR';
       } else if (me.rank === 3) {
-        pPodiumMedal.textContent = '🥉';
+        pPodiumMedal.appendChild(window.CyberIcons.icon('medal3', 'svg-hero bronze'));
         pPodiumHeadline.textContent = '3.er LUGAR · PODIO DE SEGURIDAD';
       } else {
-        pPodiumMedal.textContent = '🛡️';
+        pPodiumMedal.appendChild(window.CyberIcons.icon('shieldCheck', 'svg-hero'));
         pPodiumHeadline.textContent = `PUESTO FINAL #${me.rank}`;
       }
       pPodiumStats.textContent = `Puntaje: ${me.score} pts · Amenazas neutralizadas: ${me.correctCount} / ${payload.totalQuestions || 10}`;
     } else {
-      pPodiumMedal.textContent = '🏆';
+      pPodiumMedal.appendChild(window.CyberIcons.icon('trophy', 'svg-hero gold'));
       pPodiumHeadline.textContent = 'REPORTE FINAL COMPLETADO';
       pPodiumStats.textContent = '';
     }
 
-    const medals = { 1: '🥇', 2: '🥈', 3: '🥉' };
     pPodiumTop3.innerHTML = '';
     (payload.top3 || []).forEach((entry) => {
       const row = document.createElement('div');
       row.className = `lb-row rank-${entry.rank}`;
-      const left = document.createElement('span');
-      left.textContent = `${medals[entry.rank] || `#${entry.rank}`} ${entry.avatar} ${entry.name}`;
+      const left = document.createElement('div');
+      left.className = 'lb-left';
+      if (entry.rank <= 3) {
+        left.appendChild(window.CyberIcons.icon(`medal${entry.rank}`, 'svg-sm'));
+      } else {
+        const rk = document.createElement('span');
+        rk.className = 'mono';
+        rk.textContent = `#${entry.rank}`;
+        left.appendChild(rk);
+      }
+      left.appendChild(
+        window.CyberCharacters.createPortrait(entry.avatar || 'agent-1', { size: 'xs' })
+      );
+      const nameEl = document.createElement('span');
+      nameEl.textContent = entry.name;
+      left.appendChild(nameEl);
+
       const right = document.createElement('span');
       right.className = 'mono';
       right.textContent = `${entry.score} pts`;
@@ -317,7 +415,10 @@
   // Events
   playerMuteBtn.addEventListener('click', () => {
     const isMuted = window.SoundFX.toggleMute();
-    playerMuteBtn.textContent = isMuted ? '🔇' : '🔊';
+    playerMuteBtn.innerHTML = '';
+    playerMuteBtn.appendChild(
+      window.CyberIcons.icon(isMuted ? 'volumeOff' : 'volumeOn', 'svg-sm')
+    );
   });
 
   joinForm.addEventListener('submit', (e) => {
@@ -348,13 +449,19 @@
 
   socket.on('player:joined', (data) => {
     hasJoined = true;
+    currentPlayerAvatar = VALID_AVATARS.includes(data.avatar) ? data.avatar : VALID_AVATARS[0];
     sessionStorage.setItem(PLAYER_ID_KEY, data.playerId);
     sessionStorage.setItem(PLAYER_NAME_KEY, data.name);
-    sessionStorage.setItem(PLAYER_AVATAR_KEY, data.avatar);
+    sessionStorage.setItem(PLAYER_AVATAR_KEY, currentPlayerAvatar);
 
-    playerHeaderSub.textContent = `NODO ${data.roomCode} · ${data.avatar} ${data.name}`;
+    const agentMeta = window.CyberCharacters.getAgentMeta(currentPlayerAvatar);
+    playerHeaderSub.textContent = `NODO ${data.roomCode} · ${agentMeta.name} (${data.name})`;
     playerScorePill.textContent = `${data.score} pts`;
-    waitAvatar.textContent = data.avatar;
+
+    waitAvatar.innerHTML = '';
+    waitAvatar.appendChild(
+      window.CyberCharacters.createPortrait(currentPlayerAvatar, { size: 'lg' })
+    );
     waitName.textContent = data.name;
     waitCountText.textContent = `Agentes conectados: ${data.playerCount}`;
 

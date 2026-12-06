@@ -12,7 +12,7 @@ const { Server } = require('socket.io');
 const { QUESTIONS } = require('./questions');
 
 const DEFAULT_PORT = Number(process.env.PORT) || 3000;
-const ALLOWED_AVATARS = ['🕵️', '🛡️', '🤖', '🦊', '🦉', '🚀', '⚡', '🧠', '🎭', '🔐'];
+const ALLOWED_AVATARS = ['agent-1', 'agent-2', 'agent-3', 'agent-4', 'agent-5', 'agent-6'];
 
 function generateRoomCode(existingRooms) {
   if (!existingRooms.has('DEEP26')) {
@@ -342,7 +342,10 @@ function createApp(options = {}) {
       options: question.options,
       correctIndex: question.correctIndex,
       explanation: question.explanation,
+      pdfSection: question.pdfSection || question.slideRef,
       slideRef: question.slideRef,
+      verdictType: question.verdictType || 'concept',
+      signals: Array.isArray(question.signals) ? question.signals : [],
       distribution,
       answeredCount,
       totalPlayers: standings.length,
@@ -371,7 +374,10 @@ function createApp(options = {}) {
         streak: player.streak,
         rank: rankById.get(player.id) || standings.length,
         totalPlayers: standings.length,
-        explanation: question.explanation
+        explanation: question.explanation,
+        pdfSection: question.pdfSection || question.slideRef,
+        verdictType: question.verdictType || 'concept',
+        signals: Array.isArray(question.signals) ? question.signals : []
       });
     }
   }
@@ -507,7 +513,7 @@ function createApp(options = {}) {
 
       const rawName = typeof payload.name === 'string' ? payload.name.trim().replace(/\s+/g, ' ') : '';
       const requestedPlayerId = typeof payload.playerId === 'string' ? payload.playerId.trim() : '';
-      const avatar = ALLOWED_AVATARS.includes(payload.avatar) ? payload.avatar : '🕵️';
+      const avatar = ALLOWED_AVATARS.includes(payload.avatar) ? payload.avatar : 'agent-1';
 
       let player = requestedPlayerId ? room.players.get(requestedPlayerId) : null;
 
@@ -611,7 +617,10 @@ function createApp(options = {}) {
           streak: player.streak,
           rank: rankEntry ? rankEntry.rank : standings.length,
           totalPlayers: standings.length,
-          explanation: room.lastResultsPayload.explanation
+          explanation: room.lastResultsPayload.explanation,
+          pdfSection: room.lastResultsPayload.pdfSection,
+          verdictType: room.lastResultsPayload.verdictType,
+          signals: room.lastResultsPayload.signals
         });
       } else if (room.phase === 'PODIUM' && room.lastPodiumPayload) {
         const me = room.lastPodiumPayload.standings.find((s) => s.id === player.id) || null;
@@ -825,10 +834,10 @@ function startServer(port = DEFAULT_PORT) {
 if (require.main === module) {
   startServer(DEFAULT_PORT).then(({ port }) => {
     const ips = getLocalIPv4Addresses();
-    console.log(`\n🚀 Kahoot Deepfake UTN activo en http://localhost:${port}/host`);
-    console.log(`🔗 Enlace directo participantes: http://localhost:${port}/`);
+    console.log(`\n[UTN] Kahoot Deepfake UTN activo en http://localhost:${port}/host`);
+    console.log(`[UTN] Enlace directo participantes: http://localhost:${port}/`);
     if (ips.length > 0) {
-      console.log(`📶 En red local Wi-Fi: http://${ips[0].address}:${port}/host`);
+      console.log(`[UTN] En red local Wi-Fi: http://${ips[0].address}:${port}/host`);
     }
   });
 }

@@ -51,6 +51,7 @@
   const resChart = document.getElementById('res-chart');
   const resOptionsSummary = document.getElementById('res-options-summary');
   const resExplanation = document.getElementById('res-explanation');
+  const resSignalsBox = document.getElementById('res-signals-box');
   const resLeaderboard = document.getElementById('res-leaderboard');
   const nextQuestionBtn = document.getElementById('next-question-btn');
 
@@ -89,7 +90,7 @@
       stopConfetti();
     }
     if (name !== 'question') {
-      window.SoundFX.stopSpeech();
+      window.SoundFX.stopActiveMedia();
     }
   }
 
@@ -101,6 +102,20 @@
     if (questionInterval) {
       clearInterval(questionInterval);
       questionInterval = null;
+    }
+  }
+
+  function setButtonIconLabel(btn, iconName, text, iconAfter = false) {
+    btn.innerHTML = '';
+    const svg = window.CyberIcons.icon(iconName, 'svg-sm');
+    const span = document.createElement('span');
+    span.textContent = text;
+    if (iconAfter) {
+      btn.appendChild(span);
+      btn.appendChild(svg);
+    } else {
+      btn.appendChild(svg);
+      btn.appendChild(span);
     }
   }
 
@@ -163,8 +178,9 @@
       const chip = document.createElement('div');
       chip.className = 'player-chip';
 
-      const avatar = document.createElement('span');
-      avatar.textContent = p.avatar || '🕵️';
+      const portrait = window.CyberCharacters.createPortrait(p.avatar || 'agent-1', {
+        size: 'xs'
+      });
       const name = document.createElement('span');
       name.textContent = p.name;
 
@@ -177,7 +193,7 @@
         socket.emit('host:kick-player', { playerId: p.id });
       });
 
-      chip.appendChild(avatar);
+      chip.appendChild(portrait);
       chip.appendChild(name);
       chip.appendChild(kickBtn);
       lobbyPlayersList.appendChild(chip);
@@ -195,7 +211,7 @@
 
       const shape = document.createElement('div');
       shape.className = 'option-shape';
-      shape.textContent = window.KahootMedia.SHAPE_ICONS[idx];
+      shape.appendChild(window.KahootMedia.createOptionShapeEl(idx));
 
       const label = document.createElement('div');
       label.textContent = optText;
@@ -204,6 +220,45 @@
       tile.appendChild(label);
       container.appendChild(tile);
     });
+  }
+
+  function renderSignalsBox(container, signals, verdictType) {
+    if (!container) return;
+    const list = Array.isArray(signals) ? signals : [];
+    container.innerHTML = '';
+    if (list.length === 0) {
+      container.classList.add('hidden');
+      return;
+    }
+
+    container.className = `signals-box ${verdictType || 'concept'}`;
+    const heading = document.createElement('div');
+    heading.className = 'signals-title';
+
+    let iconName = 'shield';
+    let headingText = 'CLAVES DEL ESCENARIO';
+    if (verdictType === 'fraud') {
+      iconName = 'alertTriangle';
+      headingText = 'SEÑALES QUE DELATABAN EL FRAUDE';
+    } else if (verdictType === 'legit') {
+      iconName = 'shieldCheck';
+      headingText = 'SEÑALES DE COMUNICACIÓN LEGÍTIMA';
+    }
+
+    heading.appendChild(window.CyberIcons.icon(iconName, 'svg-sm'));
+    const hSpan = document.createElement('span');
+    hSpan.textContent = headingText;
+    heading.appendChild(hSpan);
+    container.appendChild(heading);
+
+    const ul = document.createElement('ul');
+    ul.className = 'signals-list';
+    list.forEach((item) => {
+      const li = document.createElement('li');
+      li.textContent = item;
+      ul.appendChild(li);
+    });
+    container.appendChild(ul);
   }
 
   function renderCountdown(payload) {
@@ -277,10 +332,11 @@
     clearIntervals();
     showView('results');
 
-    resSlideRef.textContent = payload.slideRef || 'PhishingDeepFake.pdf';
+    resSlideRef.textContent = `Fuente PDF: ${payload.pdfSection || payload.slideRef || 'PhishingDeepFake.pdf'}`;
     resAnsweredSummary.textContent = `${payload.answeredCount} / ${payload.totalPlayers} respuestas`;
     resPrompt.textContent = payload.prompt;
     resExplanation.textContent = payload.explanation;
+    renderSignalsBox(resSignalsBox, payload.signals, payload.verdictType);
 
     const maxCount = Math.max(1, ...(payload.distribution || [0]));
     resChart.innerHTML = '';
@@ -290,20 +346,25 @@
 
       const countEl = document.createElement('div');
       countEl.className = 'chart-count';
-      countEl.textContent = `${count}${idx === payload.correctIndex ? ' ✓' : ''}`;
+      const countText = document.createElement('span');
+      countText.textContent = String(count);
+      countEl.appendChild(countText);
+      if (idx === payload.correctIndex) {
+        countEl.appendChild(window.CyberIcons.icon('check', 'svg-xs chart-correct-check'));
+      }
 
       const fill = document.createElement('div');
       fill.className = `chart-fill c${idx}${idx === payload.correctIndex ? ' is-correct' : ''}`;
       const heightPct = count === 0 ? 8 : Math.round((count / maxCount) * 100);
       fill.style.height = `${heightPct}%`;
 
-      const icon = document.createElement('div');
-      icon.style.fontWeight = '900';
-      icon.textContent = window.KahootMedia.SHAPE_ICONS[idx];
+      const iconBox = document.createElement('div');
+      iconBox.className = 'chart-opt-icon';
+      iconBox.appendChild(window.KahootMedia.createOptionShapeEl(idx));
 
       col.appendChild(countEl);
       col.appendChild(fill);
-      col.appendChild(icon);
+      col.appendChild(iconBox);
       resChart.appendChild(col);
     });
 
@@ -314,8 +375,20 @@
       const row = document.createElement('div');
       row.className = `lb-row${player.rank <= 3 ? ` rank-${player.rank}` : ''}`;
 
-      const left = document.createElement('span');
-      left.textContent = `#${player.rank} ${player.avatar} ${player.name}`;
+      const left = document.createElement('div');
+      left.className = 'lb-left';
+      const rankEl = document.createElement('span');
+      rankEl.className = 'mono lb-rank-tag';
+      rankEl.textContent = `#${player.rank}`;
+      const portrait = window.CyberCharacters.createPortrait(player.avatar || 'agent-1', {
+        size: 'xs'
+      });
+      const nameEl = document.createElement('span');
+      nameEl.textContent = player.name;
+
+      left.appendChild(rankEl);
+      left.appendChild(portrait);
+      left.appendChild(nameEl);
 
       const right = document.createElement('span');
       right.className = 'mono';
@@ -326,9 +399,11 @@
       resLeaderboard.appendChild(row);
     });
 
-    nextQuestionBtn.textContent = payload.isLastQuestion
-      ? '🏆 Ver Reporte y Podio Final'
-      : 'Siguiente pregunta ➡';
+    if (payload.isLastQuestion) {
+      setButtonIconLabel(nextQuestionBtn, 'trophy', 'Ver Reporte y Podio Final', false);
+    } else {
+      setButtonIconLabel(nextQuestionBtn, 'arrowRight', 'Siguiente pregunta', true);
+    }
   }
 
   function buildPodiumColumn(player, placeNum) {
@@ -338,10 +413,23 @@
     const card = document.createElement('div');
     card.className = 'podium-player-card';
 
-    const medalMap = { 1: '🥇', 2: '🥈', 3: '🥉' };
-    const avatar = document.createElement('div');
-    avatar.className = 'podium-avatar';
-    avatar.textContent = player ? `${medalMap[placeNum]} ${player.avatar}` : medalMap[placeNum];
+    const medalWrap = document.createElement('div');
+    medalWrap.className = `podium-medal-badge place-${placeNum}`;
+    medalWrap.appendChild(window.CyberIcons.icon(`medal${placeNum}`, 'svg-md'));
+    card.appendChild(medalWrap);
+
+    const avatarSlot = document.createElement('div');
+    avatarSlot.className = 'podium-avatar-slot';
+    if (player) {
+      avatarSlot.appendChild(
+        window.CyberCharacters.createPortrait(player.avatar || 'agent-1', {
+          size: 'md',
+          expression: 'happy'
+        })
+      );
+    } else {
+      avatarSlot.appendChild(window.CyberIcons.icon('shield', 'svg-lg'));
+    }
 
     const name = document.createElement('div');
     name.className = 'podium-name';
@@ -351,7 +439,7 @@
     score.className = 'podium-score';
     score.textContent = player ? `${player.score} pts` : '0 pts';
 
-    card.appendChild(avatar);
+    card.appendChild(avatarSlot);
     card.appendChild(name);
     card.appendChild(score);
 
@@ -441,8 +529,18 @@
       const tdRank = document.createElement('td');
       tdRank.className = 'mono';
       tdRank.textContent = `#${s.rank}`;
+
       const tdName = document.createElement('td');
-      tdName.textContent = `${s.avatar} ${s.name}`;
+      const cellWrap = document.createElement('div');
+      cellWrap.className = 'table-agent-cell';
+      cellWrap.appendChild(
+        window.CyberCharacters.createPortrait(s.avatar || 'agent-1', { size: 'xs' })
+      );
+      const nameSpan = document.createElement('span');
+      nameSpan.textContent = s.name;
+      cellWrap.appendChild(nameSpan);
+      tdName.appendChild(cellWrap);
+
       const tdAcc = document.createElement('td');
       tdAcc.className = 'mono';
       tdAcc.textContent = `${s.correctCount} / ${payload.totalQuestions || 10}`;
@@ -463,14 +561,19 @@
   // UI Listeners
   muteBtn.addEventListener('click', () => {
     const isMuted = window.SoundFX.toggleMute();
-    muteBtn.textContent = isMuted ? '🔇 Silenciado' : '🔊 Audio';
+    setButtonIconLabel(
+      muteBtn,
+      isMuted ? 'volumeOff' : 'volumeOn',
+      isMuted ? 'Silenciado' : 'Audio',
+      false
+    );
   });
 
   copyLinkBtn.addEventListener('click', async () => {
     if (!currentJoinUrl) return;
     try {
       await navigator.clipboard.writeText(currentJoinUrl);
-      showToast('¡Enlace copiado! Compártelo con los participantes.');
+      showToast('Enlace copiado. Compártelo con los participantes.');
     } catch (_err) {
       showToast(`Copia este enlace: ${currentJoinUrl}`);
     }

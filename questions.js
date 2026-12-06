@@ -1,247 +1,314 @@
 'use strict';
 
 /**
- * 10 preguntas basadas en la presentación UTN:
- * "Nuevas amenazas, deepfakes e ingeniería social en la era de la inteligencia artificial"
- * Estructura: 5 preguntas conceptuales de Deepfake + 5 retos interactivos "Identifica".
+ * 10 preguntas prácticas basadas únicamente en el documento:
+ * PhishingDeepFake.pdf ("Nuevas amenazas, deepfakes e ingeniería social en la era de la IA")
+ * - Q1-Q5: situaciones conceptuales y buenas prácticas (30 s)
+ * - Q6-Q10: simulaciones educativas realistas (mezcla de casos fraudulentos y legítimos, 40 s)
  */
 const QUESTIONS = [
   {
     id: 1,
     type: 'concept',
-    badge: 'CONCEPTO DEEPFAKE',
+    badge: 'CONCEPTO · INGENIERÍA SOCIAL',
     durationSec: 30,
-    prompt: '¿Qué es un deepfake en ciberseguridad?',
+    verdictType: 'concept',
+    prompt:
+      'Una colaboradora recibe un aviso muy convincente para actualizar su clave en un portal externo y decide ingresarla ahí. ¿Qué mecanismo describe esta técnica?',
     options: [
-      'Un virus que borra archivos del disco duro automáticamente',
-      'Audio, imagen o video generado con IA para suplantar a una persona',
-      'Un programa oficial de los bancos para validar transferencias',
-      'Una extensión del navegador para bloquear anuncios falsos'
+      'Un programa oculto que descifra claves mediante intentos automáticos continuos en red',
+      'Una falla técnica del servidor que expone contraseñas guardadas en texto plano',
+      'Manipulación psicológica para inducir una acción voluntaria que comprometa datos',
+      'Un rastreo silencioso del teclado instalado tras visitar un sitio sin certificado'
     ],
-    correctIndex: 1,
+    correctIndex: 2,
     explanation:
-      'Un deepfake utiliza inteligencia artificial para generar o manipular audio, imagen o video y así suplantar la identidad de una persona real.',
-    slideRef: 'Diapositivas 3 y 7'
+      'El phishing se apoya en la ingeniería social: manipula psicológicamente a la persona para que entregue información o realice acciones voluntarias que vulneran su seguridad.',
+    pdfSection: '¿Qué es el Phishing? (Diapositiva 4)',
+    slideRef: '¿Qué es el Phishing? (Diapositiva 4)',
+    signals: [
+      'Explota la confianza o la reacción cotidiana de la persona, no una intrusión técnica directa.',
+      'Busca que la víctima entregue sus credenciales por decisión propia en un formulario externo.'
+    ]
   },
   {
     id: 2,
     type: 'concept',
-    badge: 'CONCEPTO DEEPFAKE',
+    badge: 'CONCEPTO · SMISHING',
     durationSec: 30,
+    verdictType: 'concept',
     prompt:
-      '¿Cuánto material de audio necesita una IA moderna para clonar la voz de un jefe o familiar?',
+      'Llega un mensaje de texto cobrando ₡1.500 para liberar un envío retenido, junto con un enlace acortado tipo bit.ly. ¿Por qué los atacantes usan ese formato de enlace?',
     options: [
-      'Al menos 5 horas de grabación en un estudio profesional',
-      'Solo unos pocos segundos de audio',
-      'Únicamente archivos de voz enviados por correo corporativo',
-      'Más de 100 llamadas telefónicas completas'
+      'Para ocultar la dirección de destino real y dificultar su revisión previa',
+      'Para acelerar la descarga del comprobante sin consumir tantos datos móviles',
+      'Para comprimir el certificado digital y validarlo antes en teléfonos antiguos',
+      'Para evitar que el operador de telefonía cobre tarifa por mensaje largo'
     ],
-    correctIndex: 1,
+    correctIndex: 0,
     explanation:
-      'Con apenas unos pocos segundos de audio (por ejemplo de redes sociales, notas de voz o videos públicos), la IA puede imitar la voz de alguien cercano.',
-    slideRef: 'Diapositiva 7'
+      'En el smishing se emplean enlaces acortados (como bit.ly o tinyurl) para esconder el dominio verdadero al que será redirigida la víctima, combinándolo con montos bajos como ₡1.500.',
+    pdfSection: 'Smishing: phishing por SMS y WhatsApp (Diapositiva 5)',
+    slideRef: 'Smishing: phishing por SMS y WhatsApp (Diapositiva 5)',
+    signals: [
+      'Los acortadores impiden distinguir a simple vista si el dominio pertenece a la empresa real.',
+      'Suele acompañarse de un pago pequeño para aparentar bajo riesgo y apurar el clic.'
+    ]
   },
   {
     id: 3,
     type: 'concept',
-    badge: 'CONCEPTO DEEPFAKE',
+    badge: 'CONCEPTO · CLONACIÓN VOCAL',
     durationSec: 30,
+    verdictType: 'concept',
     prompt:
-      '¿Cuáles son los tres tipos principales de deepfake usados en ataques digitales?',
+      'Una gerencia publica cápsulas informativas de veinte segundos en redes abiertas. ¿Qué riesgo facilita este material ante técnicas de suplantación con IA?',
     options: [
-      'Spam masivo, firewall abierto y contraseña débil',
-      'Video falso, voz clonada e imagen alterada',
-      'Correo cifrado, copia de seguridad y doble factor',
-      'Antivirus falso, cable USB infectado y Wi-Fi público'
+      'Facilita deducir horarios internos y claves de respaldo a partir de saludos grabados',
+      'Habilita el ingreso al buzón corporativo cuando el equipo usa bloqueo biométrico',
+      'Permite alterar metadatos del sitio web donde se subió cada video público',
+      'Aporta muestras suficientes, pues con pocos segundos de audio se imita una voz'
     ],
-    correctIndex: 1,
+    correctIndex: 3,
     explanation:
-      'Los ataques con deepfake se apoyan principalmente en video falso (rostro y gestos), voz clonada e imagen o documentos alterados.',
-    slideRef: 'Diapositiva 7'
+      'Con apenas unos pocos segundos de audio disponible públicamente, los modelos de inteligencia artificial pueden clonar la voz de un jefe o familiar para emitir instrucciones falsas.',
+    pdfSection: 'Deepfake: videos y voces falsas (Diapositiva 7)',
+    slideRef: 'Deepfake: videos y voces falsas (Diapositiva 7)',
+    signals: [
+      'No hacen falta horas de estudio: clips cortos en redes bastan para sintetizar una voz convincente.',
+      'Por eso una voz familiar no garantiza autenticidad si el pedido rompe procedimientos.'
+    ]
   },
   {
     id: 4,
     type: 'concept',
-    badge: 'CONCEPTO DEEPFAKE',
+    badge: 'CONCEPTO · DETECCIÓN VISUAL',
     durationSec: 30,
+    verdictType: 'concept',
     prompt:
-      '¿Por qué los deepfakes resultan tan peligrosos para personas y empresas?',
+      'Al revisar un video breve donde un supuesto director autoriza cambiar una cuenta de proveedor, ¿qué detalle técnico ayuda a descubrir una alteración con IA?',
     options: [
-      'Porque consumen toda la batería del teléfono en segundos',
-      'Porque solo funcionan si la víctima apaga su antivirus',
-      'Porque parecen reales al usar rostro o voz de confianza para ordenar pagos falsos o dañar reputaciones',
-      'Porque cambian el idioma del sistema operativo sin permiso'
+      'El uso de cámara frontal en un ángulo elevado respecto al fondo de la oficina',
+      'Bordes del rostro borrosos, parpadeo extraño y sombras poco consistentes',
+      'Una compresión ligera que reduce la nitidez general al enviar el archivo por chat',
+      'La ausencia del logotipo corporativo en la esquina superior del video'
     ],
-    correctIndex: 2,
+    correctIndex: 1,
     explanation:
-      'Su mayor peligro es la credibilidad: imitan a alguien de confianza para autorizar pagos o transferencias falsas y comprometer reputaciones.',
-    slideRef: 'Diapositiva 7'
+      'En imágenes y videos generados o alterados con IA suelen aparecer bordes faciales difusos, parpadeo poco natural e iluminación o sombras que no coinciden con la escena.',
+    pdfSection: 'Cómo detectar un deepfake (Diapositiva 8)',
+    slideRef: 'Cómo detectar un deepfake (Diapositiva 8)',
+    signals: [
+      'Pistas visuales clave: contorno del rostro borroso y frecuencia irregular de parpadeo.',
+      'Inconsistencia entre la luz que ilumina la cara y las sombras del entorno.'
+    ]
   },
   {
     id: 5,
     type: 'concept',
     badge: 'BUENAS PRÁCTICAS',
     durationSec: 30,
+    verdictType: 'concept',
     prompt:
-      'Según las buenas prácticas digitales, ¿qué es lo primero que debes hacer ante una solicitud urgente que podría ser un deepfake?',
+      'Una persona que dice ser de soporte pide instalar un programa de control remoto para resolver un incidente antes de cerrar planilla. ¿Cuál es la respuesta adecuada?',
     options: [
-      'Transferir primero un monto pequeño para probar si es real',
-      'Responder el mismo mensaje pidiendo que juren su identidad',
-      'Detenerse, no interactuar y verificar por otro canal oficial conocido',
-      'Reenviar el audio o enlace a todo el grupo para preguntar'
+      'Permitir acceso temporal solo en modo lectura mientras se supervisa la pantalla',
+      'Responder el mismo chat solicitando una captura del carné laboral vigente',
+      'Compartir únicamente el usuario de red y esperar a que reinicie la sesión activa',
+      'Detenerse sin interactuar, validar por un canal oficial conocido y reportar'
     ],
-    correctIndex: 2,
+    correctIndex: 3,
     explanation:
-      'La regla de oro: detenerse y analizar, no interactuar con el ataque y verificar siempre por otro canal oficial ya conocido antes de actuar.',
-    slideRef: 'Diapositiva 10'
+      'Ninguna entidad seria exige software de acceso remoto bajo presión. Las buenas prácticas indican detenerse y analizar, no interactuar, confirmar por otro canal oficial y reportar de inmediato.',
+    pdfSection: 'Buenas prácticas digitales (Diapositiva 10)',
+    slideRef: 'Buenas prácticas digitales (Diapositiva 10)',
+    signals: [
+      'Paso 1 y 2: detenerse antes de actuar y verificar por un número o canal ya conocido.',
+      'Paso 3 y 5: cortar la interacción sospechosa y reportar el intento al equipo encargado.'
+    ]
   },
   {
     id: 6,
     type: 'identify',
-    badge: 'IDENTIFICA · AUDIO',
+    badge: 'IDENTIFICA · LLAMADA DE VOZ',
     durationSec: 40,
+    verdictType: 'fraud',
     prompt:
-      'Escucha esta nota de voz sospechosa. ¿Qué señales de contexto delatan un posible deepfake?',
+      'Contesta la llamada entrante y analiza el procedimiento que propone la operadora. ¿Cómo evalúas este contacto?',
     media: {
-      kind: 'audio',
-      platform: 'WhatsApp · Nota de voz reenviada',
-      sender: '+506 8941-XXXX · "Tu Jefe (Número nuevo)"',
-      time: 'Hace 1 min',
-      durationLabel: '0:09',
-      speechText:
-        'Hola, cambié de número hoy. Necesito que hagas una transferencia urgente a esta cuenta nueva ahora mismo, por favor mantenlo en secreto y no le comentes a nadie.',
+      kind: 'voice_call',
+      simulationLabel: 'Simulación educativa',
+      caller: 'Sofía Vargas',
+      role: 'Monitoreo y Prevención · Banco Aurora',
+      phone: '+506 2000-4182',
+      callerId: 'caller-1',
+      audioSrc: '/assets/audio/call-1.mp3',
+      durationLabel: '0:27',
       transcript:
-        '"Hola, cambié de número hoy. Necesito que hagas una transferencia urgente a esta cuenta nueva ahora mismo, por favor mantenlo en secreto y no le comentes a nadie."'
+        'Buenas tardes, eh... le habla Sofía Vargas del área de monitoreo de Banco Aurora. Mire, le llamo rapidito porque nos saltó un cargo inusual en su tarjeta hace unos minutos... nada grave todavía, pero sí ocupamos bloquearlo antes del cierre del sistema. Para anularlo desde aquí, le acabo de enviar un código de seis dígitos por mensaje de texto; ¿me lo puede dictar apenas le llegue, por favor?'
     },
     options: [
-      'Solo que el audio dure nueve segundos',
-      'Urgencia, exigencia de secreto, cambio de cuenta y cambio de canal',
-      'Que el jefe salude diciendo "Hola" al inicio del audio',
-      'Que el mensaje llegue por WhatsApp en lugar de correo'
+      'Es vishing: pide dictar un código SMS con apuro en lugar de validarlo en canales oficiales',
+      'Es preventivo y seguro: el banco requiere ese código temporal para bloquear cargos a tiempo',
+      'Es legítimo: al llamar desde un número fijo local no existe riesgo de suplantación vocal',
+      'Es dudoso solo si solicita la clave completa de la banca web además del pin'
     ],
-    correctIndex: 1,
+    correctIndex: 0,
     explanation:
-      'Aunque la voz suene idéntica, el contexto delata el deepfake: presión de urgencia, petición de secreto, nueva cuenta bancaria y cambio repentino de número o canal.',
-    slideRef: 'Diapositivas 5, 7 y 8'
+      'Aunque el tono sea amable y calmado, pedir códigos de verificación recibidos por SMS con urgencia moderada para "anular" movimientos es un ataque clásico de vishing.',
+    pdfSection: 'Vishing: llamadas telefónicas fraudulentas (Diapositiva 6)',
+    slideRef: 'Vishing: llamadas telefónicas fraudulentas (Diapositiva 6)',
+    signals: [
+      'Solicita dictar un código SMS/2FA por teléfono bajo pretexto de anular un movimiento.',
+      'Presiona con el "cierre del sistema" para evitar que cuelgues y llames al número oficial.',
+      'Falso soporte bancario con tono cordial para no levantar sospechas inmediatas.'
+    ]
   },
   {
     id: 7,
     type: 'identify',
-    badge: 'IDENTIFICA · VIDEOLLAMADA',
+    badge: 'IDENTIFICA · CORREO ELECTRÓNICO',
     durationSec: 40,
+    verdictType: 'legit',
     prompt:
-      'Observa la videollamada simulada. ¿Qué señales visuales delatan un deepfake de video?',
+      'Revisa con cuidado el remitente y el contenido de este correo electrónico. ¿Cuál es la evaluación correcta?',
     media: {
-      kind: 'videocall',
-      caller: 'Gerencia General — En vivo',
-      status: 'Conexión inestable · Cámara con filtro IA',
-      banner: '"Aprueba este pago confidencial ya, estoy en reunión"',
-      clues: [
-        'Contorno facial borroso',
-        'Parpadeo irregular',
-        'Sombras inconsistentes'
-      ]
+      kind: 'email_sim',
+      simulationLabel: 'Simulación educativa',
+      fromName: 'Avisos Cooperativa Brisa',
+      fromEmail: 'avisos@cooperativabrisa.cr',
+      toEmail: 'personas.asociadas@empresa-ficticia.cr',
+      subject: 'Aviso de mantenimiento programado · domingo 02:00 a 04:00 h',
+      timestamp: 'Hoy · 10:14',
+      body:
+        'Estimada persona asociada: le informamos que este domingo realizaremos mantenimiento preventivo en nuestra plataforma en línea entre las 02:00 y 04:00 horas. Durante ese lapso el acceso permanecerá inactivo. Este correo es únicamente informativo: no incluye enlaces, archivos adjuntos ni solicitudes de claves o códigos. Si requiere soporte posterior, ingrese directamente desde su aplicación habitual o llame al número impreso en su tarjeta.',
+      referenceNote: 'Dominio institucional ficticio: cooperativabrisa.cr'
     },
     options: [
-      'Que la persona use camisa formal durante la llamada',
-      'Que la videollamada tenga un botón rojo para colgar',
-      'Bordes del rostro borrosos, parpadeo raro e iluminación o sombras inconsistentes',
-      'Que aparezca el nombre del contacto en la parte superior'
+      'Es phishing porque anuncia una suspensión del servicio fuera del horario de oficina',
+      'Es legítimo: usa el dominio oficial, informa sin apuro y no pide datos ni enlaces',
+      'Es fraudulento porque las entidades financieras no avisan mantenimientos por correo',
+      'Es sospechoso porque no incluye el nombre completo del cliente ni enlace directo'
     ],
-    correctIndex: 2,
+    correctIndex: 1,
     explanation:
-      'En imagen y video deepfake hay fallos técnicos delatores: bordes faciales difusos o temblorosos, parpadeo poco natural e iluminación o sombras que no coinciden con el fondo.',
-    slideRef: 'Diapositiva 8'
+      'No todo aviso bancario es ataque: este correo legítimo proviene del dominio oficial ficticio, no adjunta archivos ni enlaces extraños, no presiona por dinero ni pide contraseñas.',
+    pdfSection: 'Cómo identificar una amenaza (Diapositiva 9)',
+    slideRef: 'Cómo identificar una amenaza (Diapositiva 9)',
+    signals: [
+      'Remitente coherente con el dominio oficial ficticio (cooperativabrisa.cr).',
+      'Sin enlaces sospechosos, sin adjuntos inesperados ni solicitud de datos personales.',
+      'Redacción informativa sin presión para actuar rápido ni ofertas irreales.'
+    ]
   },
   {
     id: 8,
     type: 'identify',
-    badge: 'IDENTIFICA · LLAMADA VISHING',
+    badge: 'IDENTIFICA · VOZ CLONADA',
     durationSec: 40,
+    verdictType: 'fraud',
     prompt:
-      'En esta llamada fraudulenta con voz clonada, ¿qué características del audio delatan a la IA?',
+      'Escucha la llamada del supuesto gerente financiero. ¿Qué combinación de pistas advierte un fraude con voz clonada?',
     media: {
-      kind: 'vishing',
-      caller: 'Soporte / Dirección Financiera',
-      subtitle: 'Llamada entrante · +506 2200-XXXX',
-      speechText:
-        'Buenas... necesitamos confirmar su código... de verificación ahora. No hay tiempo... para preguntas de seguridad.',
+      kind: 'voice_call',
+      simulationLabel: 'Simulación educativa',
+      caller: 'Andrés Méndez',
+      role: 'Dirección Financiera · Grupo Solís',
+      phone: '+506 8000-7391',
+      callerId: 'caller-2',
+      audioSrc: '/assets/audio/call-2.mp3',
+      durationLabel: '0:29',
       transcript:
-        '"Buenas... necesitamos confirmar su código... de verificación ahora. No hay tiempo... para preguntas."',
-      traits: [
-        'Ritmo plano y robótico',
-        'Pausas antinaturales',
-        'Cero ruido de fondo',
-        'Evade preguntas directas'
-      ]
+        'Hola, ¿qué tal? Soy Andrés... mirá, te llamo desde este número alterno porque mi línea principal se quedó sin señal aquí en la reunión. Ocupo un favor rápido con el proveedor de logística: cambiaron la cuenta bancaria esta mañana y ocupan el depósito hoy mismo antes de las cuatro. Por favor manejalo solo vos por ahora para no atrasar el cierre; ahorita te paso la cuenta nueva por mensaje.'
     },
     options: [
-      'Ritmo plano, pausas extrañas, ausencia de ruido de fondo y respuestas evasivas',
-      'Que la persona hable con voz clara y use lenguaje formal',
-      'Que la llamada dure menos de cinco minutos',
-      'Que el identificador muestre un número de teléfono fijo'
+      'Que mencione al proveedor habitual y pida completar el trámite antes del cierre diario',
+      'Que realice la llamada en horas laborales mientras asiste a una reunión externa',
+      'Cambio de número, nueva cuenta bancaria, presión de tiempo y petición de reserva',
+      'Que use lenguaje cercano y omita leer el número de cédula jurídica completo'
     ],
-    correctIndex: 0,
+    correctIndex: 2,
     explanation:
-      'Al analizar un audio sospechoso busca pistas de síntesis de voz: entonación plana, pausas raras entre palabras, silencio absoluto sin ambiente y evasivas al preguntarle detalles.',
-    slideRef: 'Diapositivas 6 y 8'
+      'Incluso si la voz suena natural y cercana, el contexto delata la suplantación: cambio repentino de canal o número, cuenta bancaria nueva, urgencia y pedido de mantenerlo en reserva.',
+    pdfSection: 'Cómo detectar un deepfake (Diapositiva 8)',
+    slideRef: 'Cómo detectar un deepfake (Diapositiva 8)',
+    signals: [
+      'Cambio de canal o número habitual excusándose con falta de señal.',
+      'Cambio inesperado de cuenta bancaria para transferir el mismo día.',
+      'Solicitud de manejarlo sin consultar a otros ("manejalo solo vos por ahora").'
+    ]
   },
   {
     id: 9,
     type: 'identify',
-    badge: 'IDENTIFICA · MENSAJE E IMAGEN',
+    badge: 'IDENTIFICA · MENSAJE SUTIL',
     durationSec: 40,
+    verdictType: 'fraud',
     prompt:
-      'Analiza este mensaje e imagen adjunta. ¿Qué combinación de señales de alerta aparece?',
+      'Aunque el mensaje está bien redactado y sin amenazas extremas, ¿qué señales revelan un intento de smishing?',
     media: {
-      kind: 'smishing',
-      sender: 'Notificación SMS / WhatsApp (+1 809-XXX-XXXX)',
+      kind: 'message_sim',
+      simulationLabel: 'Simulación educativa',
+      platform: 'Mensajería SMS',
+      sender: 'Envíos NubeCR · +506 7000-9244',
+      timestamp: '13:42',
       message:
-        '⚠️ AVISO URGENTE: Su paquete y cuenta fueron retenidos. Pague ₡1.500 o confirme sus datos en banc0cr-app.com en menos de 2 horas.',
-      docTitle: 'FACTURA OFISIAL · PAGO INMEDAITO',
-      docAmount: '₡1.500 / Cuenta bloqueada',
-      docNote: 'Logo distorsionado · sello recortado · errores ortográficos'
+        'Buenas tardes. Su envío #NB-4821 presenta un ajuste pendiente de ₡1.500 por reexpedición de ruta. Para coordinar la entrega de hoy antes de las 15:00 h, confirme su dirección en: envios-nubecr.net/reprogramar',
+      referenceNote: 'Sitio web oficial ficticio de la empresa: nubecr.cr'
     },
     options: [
-      'Es una promoción legítima porque el monto es pequeño',
-      'Smishing con enlace falso (banc0cr-app.com), urgencia e imagen alterada con errores',
-      'Una actualización normal del banco para mejorar el diseño del logo',
-      'Un correo certificado libre de riesgo por usar colones (₡)'
+      'Que informe la hora límite de entrega antes de las tres de la tarde',
+      'Que use un número de guía alfanumérico corto dentro del primer aviso',
+      'Que envíe el aviso por mensajería instantánea en lugar de enviar una carta formal',
+      'Cobro pequeño para liberar envío, plazo corto y dominio envios-nubecr.net'
     ],
-    correctIndex: 1,
+    correctIndex: 3,
     explanation:
-      'Combina smishing (remitente desconocido, urgencia extrema de 2 horas, cobro pequeño y dominio trampa banc0cr-app.com) con una imagen/documento alterado con logos raros y mala ortografía.',
-    slideRef: 'Diapositivas 5, 7 y 9'
+      'Los mensajes actuales evitan errores ortográficos obvios. Aquí las pistas sutiles son el monto bajo de ₡1.500 para liberar la entrega, la ventana corta hasta las 15:00 h y el dominio alterno envios-nubecr.net.',
+    pdfSection: 'Smishing: phishing por SMS y WhatsApp (Diapositiva 5)',
+    slideRef: 'Smishing: phishing por SMS y WhatsApp (Diapositiva 5)',
+    signals: [
+      'Dominio ligeramente alterado: envios-nubecr.net en lugar del oficial nubecr.cr.',
+      'Cobro pequeño (₡1.500) como pretexto para liberar un paquete.',
+      'Ventana horaria ajustada (antes de las 15:00 h) desde un remitente móvil externo.'
+    ]
   },
   {
     id: 10,
     type: 'identify',
-    badge: 'IDENTIFICA · ACCIÓN CORRECTA',
+    badge: 'IDENTIFICA · LLAMADA DE SOPORTE',
     durationSec: 40,
+    verdictType: 'legit',
     prompt:
-      'Un supuesto superior en videollamada (rostro borroso) te exige un código SMS y acceso remoto. ¿Qué debes hacer?',
+      'Atiende esta llamada de seguimiento técnico. Con base en las buenas prácticas, ¿cómo debes clasificarla?',
     media: {
-      kind: 'videocall_authority',
-      caller: 'Director TI / Falsa Autoridad',
-      status: 'Presión extrema · Cámara con artefactos de borde',
-      banner:
-        '"¡Es una orden urgente! Dictame ya el código SMS de 6 dígitos y autorizá el control remoto."',
-      clues: [
-        'Pide código 2FA / SMS',
-        'Exige control remoto',
-        'Amenaza o presiona para no verificar'
-      ]
+      kind: 'voice_call',
+      simulationLabel: 'Simulación educativa',
+      caller: 'Daniela Rojas',
+      role: 'Mesa de Ayuda TI · Industrias Solís',
+      phone: '+506 2000-2400',
+      callerId: 'caller-3',
+      audioSrc: '/assets/audio/call-3.mp3',
+      durationLabel: '0:25',
+      transcript:
+        'Hola, buenas tardes. Te habla Daniela Rojas de la mesa de ayuda de Industrias Solís, en seguimiento al tiquete que abriste ayer sobre el acceso al correo. Eh... solo te aviso que ya habilitamos el restablecimiento desde el portal interno habitual. No ocupo tu contraseña ni instalar ningún programa; cuando tengas un chance entrás directo a la intranet y completás el cambio desde ahí, ¿de acuerdo?'
     },
     options: [
-      'Compartir el código rápido para no quedar mal con la jefatura',
-      'Instalar el programa de control remoto solo por dos minutos',
-      'Colgar sin compartir códigos ni dar acceso, verificar por canal oficial y reportar de inmediato',
-      'Enviar una foto de tu tarjeta para demostrar que sí eres tú'
+      'Legítima: da seguimiento sin pedir claves ni acceso remoto y remite al portal',
+      'Fraudulenta: cualquier llamada del área de soporte técnico busca engañar al usuario',
+      'Riesgosa: las mesas de ayuda no deben avisar por teléfono cuando resuelven un caso',
+      'Sospechosa: solo es segura si exige dictar un código de acceso por teléfono'
     ],
-    correctIndex: 2,
+    correctIndex: 0,
     explanation:
-      'Ninguna autoridad ni entidad seria pide códigos SMS/2FA ni control remoto bajo presión. Cuelga, verifica llamando al contacto o canal oficial conocido y reporta el incidente.',
-    slideRef: 'Diapositivas 6 y 10'
+      'Un soporte técnico legítimo da seguimiento a una solicitud previa, no solicita contraseñas ni códigos 2FA, no pide instalar control remoto y dirige al canal interno ya conocido sin apuros.',
+    pdfSection: 'Vishing: llamadas telefónicas fraudulentas (Diapositiva 6)',
+    slideRef: 'Vishing: llamadas telefónicas fraudulentas (Diapositiva 6)',
+    signals: [
+      'No pide contraseñas, códigos SMS ni instalación de programas de acceso remoto.',
+      'Remite al usuario a su portal interno habitual sin imponer plazos ni amenazas.',
+      'Corresponde al seguimiento de un tiquete previo sin desviar a enlaces externos.'
+    ]
   }
 ];
 
