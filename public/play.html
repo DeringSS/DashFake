@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Terminal de Acceso · Kahoot Deepfake UTN</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;700;800;900&family=Rajdhani:wght@500;600;700&family=Share+Tech+Mono&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div class="cyber-backdrop" aria-hidden="true"></div>
+  <div class="cyber-scrim" aria-hidden="true"></div>
+  <svg class="cyber-circuit-bg" viewBox="0 0 1200 900" preserveAspectRatio="none" aria-hidden="true">
+    <path class="circuit-trace" d="M0 130 H200 L240 170 H420" />
+    <path class="circuit-pulse" d="M0 130 H200 L240 170 H420" />
+    <circle class="circuit-node" cx="200" cy="130" r="4" />
+    <circle class="circuit-node cyan" cx="420" cy="170" r="4" />
+
+    <path class="circuit-trace" d="M1200 740 H960 L910 690 H720" />
+    <path class="circuit-pulse cyan" d="M1200 740 H960 L910 690 H720" />
+    <circle class="circuit-node cyan" cx="960" cy="740" r="4" />
+    <circle class="circuit-node" cx="720" cy="690" r="4" />
+  </svg>
+
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-logo" aria-hidden="true">
+        <svg class="cyber-icon-inline" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <rect x="3" y="11" width="18" height="11" rx="2"/>
+          <path d="M7 11V7a5 5 0 0110 0v4"/>
+        </svg>
+      </div>
+      <div>
+        <div class="brand-title">CYBERDEFENSA · UTN</div>
+        <div class="brand-sub" id="player-header-sub">&gt;_ Terminal en espera</div>
+      </div>
+    </div>
+    <div class="topbar-meta">
+      <span class="pill pill-room" id="player-score-pill">0 pts</span>
+      <button id="player-mute-btn" class="btn btn-ghost" type="button">🔊</button>
+    </div>
+  </header>
+
+  <main class="player-shell">
+    <!-- JOIN VIEW: SECURE SYSTEM ACCESS TERMINAL -->
+    <section id="p-view-join" class="card-white view-animate">
+      <div style="text-align: center; margin-bottom: 18px;">
+        <div class="terminal-banner">
+          <svg class="cyber-icon-inline" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path d="M12 11c0 3.517-1.009 6.799-2.753 9.571m-3.44-2.04l.054-.09A13.916 13.916 0 008 11a4 4 0 118 0c0 1.017-.07 2.019-.203 3m-2.118 6.844A21.88 21.88 0 0015.171 17m3.839 1.132c.645-2.266.99-4.659.99-7.132A8 8 0 008 4.07M3 15.364c.64-1.319 1-2.8 1-4.364 0-1.457.39-2.823 1.07-4"/>
+          </svg>
+          // ACCESO AL SISTEMA SEGURO · UTN
+        </div>
+        <h1 style="margin: 8px 0 4px; font-size: 1.55rem;">AUTENTICACIÓN DE AGENTE</h1>
+        <p style="margin: 0; color: var(--text-soft);" id="join-room-subtitle">
+          Identifica tu terminal para ingresar a la defensa contra Deepfakes.
+        </p>
+      </div>
+
+      <form id="join-form">
+        <label style="font-weight: 800; font-size: 0.92rem; color: var(--neon-pink);">Insignia biométrica / avatar</label>
+        <div id="avatar-picker" class="avatar-picker"></div>
+
+        <label for="player-name-input" style="font-weight: 800; font-size: 0.92rem; color: var(--neon-cyan); display: block; margin-bottom: 6px;">
+          &gt;_ ID o alias del participante
+        </label>
+        <input
+          id="player-name-input"
+          class="text-input"
+          type="text"
+          maxlength="20"
+          placeholder="Ej: Sofía, Carlos, Ana..."
+          autocomplete="off"
+          required
+        />
+
+        <div id="join-error" class="hidden" style="margin-top: 12px; background: rgba(255,42,95,0.25); border: 1px solid #FF2A5F; color: #ffd4df; padding: 10px 12px; border-radius: 6px; font-weight: 700;"></div>
+
+        <button id="join-submit-btn" class="btn btn-primary" type="submit" style="width: 100%; margin-top: 16px; font-size: 1.05rem; padding: 15px;">
+          🔓 INICIAR ACCESO
+        </button>
+      </form>
+    </section>
+
+    <!-- WAITING IN LOBBY -->
+    <section id="p-view-waiting" class="card-glass hidden" style="text-align: center; padding: 38px 22px;">
+      <div id="wait-avatar" style="font-size: 4rem;">🕵️</div>
+      <h1 id="wait-name" style="margin: 8px 0 4px; font-size: 1.7rem;">Agente</h1>
+      <div class="pill pill-room" style="margin: 10px auto;">🛡️ CONEXIÓN CIFRADA ESTABLECIDA</div>
+      <p style="margin: 16px 0 8px; font-size: 1.1rem; color: var(--text-main);">
+        Esperando que el anfitrión presione <strong>Comenzar</strong>...
+      </p>
+      <p style="margin: 0; color: var(--neon-pink);" class="mono" id="wait-count-text">
+        Agentes conectados: 1
+      </p>
+    </section>
+
+    <!-- COUNTDOWN -->
+    <section id="p-view-countdown" class="card-glass countdown-screen hidden">
+      <div id="p-cd-badge" class="category-badge">CONCEPTO DEEPFAKE</div>
+      <h2 id="p-cd-progress" style="margin: 14px 0 4px;">Pregunta 1 de 10</h2>
+      <p style="margin: 0; color: var(--text-soft);">Sincronizando radar de amenazas...</p>
+      <div id="p-cd-number" class="countdown-circle">3</div>
+    </section>
+
+    <!-- QUESTION -->
+    <section id="p-view-question" class="hidden">
+      <div class="question-hud">
+        <div class="timer-wrap">
+          <div id="p-timer-ring-box" class="timer-ring-box">
+            <svg class="timer-ring-svg" viewBox="0 0 64 64" aria-hidden="true">
+              <circle class="timer-ring-track" cx="32" cy="32" r="26"></circle>
+              <circle id="p-timer-ring" class="timer-ring-progress" cx="32" cy="32" r="26"></circle>
+            </svg>
+            <div id="p-timer-badge" class="timer-badge">30</div>
+          </div>
+          <div class="timer-bar-bg">
+            <div id="p-timer-bar" class="timer-bar-fill"></div>
+          </div>
+        </div>
+        <span class="pill" id="p-progress-pill">1 / 10</span>
+      </div>
+
+      <div class="question-prompt-card" style="padding: 16px 18px;">
+        <span id="p-q-badge" class="category-badge">CONCEPTO</span>
+        <h2 id="p-q-prompt" class="question-prompt-text" style="font-size: 1.24rem;">...</h2>
+      </div>
+
+      <div id="player-media-stage" class="media-stage hidden"></div>
+
+      <div id="player-options-grid" class="options-grid"></div>
+
+      <div id="player-locked-box" class="feedback-banner locked hidden" style="margin-top: 16px;">
+        <div style="font-size: 2rem;">🔒</div>
+        <h2 style="margin: 6px 0 4px;">PAQUETE ENVIADO</h2>
+        <p style="margin: 0; color: var(--text-soft);">Esperando validación del servidor central...</p>
+      </div>
+    </section>
+
+    <!-- PLAYER RESULT FEEDBACK -->
+    <section id="p-view-result" class="hidden">
+      <div id="p-result-banner" class="feedback-banner">
+        <div id="p-result-icon" style="font-size: 3rem;">🛡️</div>
+        <h1 id="p-result-title" style="margin: 8px 0 4px;">ACCESO CONCEDIDO</h1>
+        <div id="p-result-points" class="mono" style="font-size: 1.55rem; font-weight: 900;">+850 pts</div>
+        <div id="p-result-rank" class="mono" style="margin-top: 10px; font-weight: 700;">Puesto #1 · Racha 🔥 2</div>
+      </div>
+
+      <div class="card-white" style="margin-top: 16px;">
+        <div style="font-weight: 800; color: var(--neon-cyan); margin-bottom: 6px;">💡 ANÁLISIS DE CIBERSEGURIDAD</div>
+        <div id="p-result-explanation" style="color: var(--text-main); line-height: 1.45;"></div>
+      </div>
+    </section>
+
+    <!-- PLAYER SECURITY REPORT / FINAL PODIUM -->
+    <section id="p-view-podium" class="hidden" style="text-align: center;">
+      <div id="p-podium-hero" class="card-glass" style="padding: 28px 20px; margin-bottom: 18px;">
+        <div class="terminal-banner">📊 REPORTE DE SEGURIDAD INDIVIDUAL</div>
+        <div id="p-podium-medal" style="font-size: 4rem;">🏆</div>
+        <h1 id="p-podium-headline" style="margin: 8px 0 4px;">¡Evaluación completada!</h1>
+        <div id="p-podium-stats" class="mono" style="font-size: 1.15rem; font-weight: 800; color: var(--neon-cyan);"></div>
+      </div>
+
+      <div class="card-white" style="text-align: left;">
+        <h3 style="margin: 0 0 12px;">🥇 Top 3 · Cuadro de Honor</h3>
+        <div id="p-podium-top3" class="leaderboard-list"></div>
+      </div>
+    </section>
+  </main>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="/media-renderer.js"></script>
+  <script src="/play.js"></script>
+</body>
+</html>

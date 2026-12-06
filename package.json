@@ -1,0 +1,21 @@
+{
+  "name": "kahoot-deepfake-utn",
+  "version": "1.0.0",
+  "description": "Juego multijugador en tiempo real estilo Kahoot sobre Phishing y Deepfakes (UTN)",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "test:flow": "node scripts/test-game-flow.js"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "dependencies": {
+    "express": "^4.21.2",
+    "qrcode": "^1.5.4",
+    "socket.io": "^4.8.1"
+  },
+  "devDependencies": {
+    "socket.io-client": "^4.8.1"
+  }
+}

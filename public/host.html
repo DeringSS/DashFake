@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Centro SOC Anfitrión · Kahoot Deepfake UTN</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;700;800;900&family=Rajdhani:wght@500;600;700&family=Share+Tech+Mono&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div class="cyber-backdrop" aria-hidden="true"></div>
+  <div class="cyber-scrim" aria-hidden="true"></div>
+  <svg class="cyber-circuit-bg" viewBox="0 0 1600 900" preserveAspectRatio="none" aria-hidden="true">
+    <path class="circuit-trace" d="M0 110 H240 L290 160 H540" />
+    <path class="circuit-pulse" d="M0 110 H240 L290 160 H540" />
+    <circle class="circuit-node" cx="240" cy="110" r="4" />
+    <circle class="circuit-node cyan" cx="540" cy="160" r="4" />
+
+    <path class="circuit-trace" d="M1600 140 H1320 L1260 200 H980" />
+    <path class="circuit-pulse cyan" d="M1600 140 H1320 L1260 200 H980" />
+    <circle class="circuit-node cyan" cx="1320" cy="140" r="4" />
+    <circle class="circuit-node" cx="980" cy="200" r="4" />
+
+    <path class="circuit-trace" d="M0 760 H310 L370 700 H660" />
+    <path class="circuit-pulse cyan" d="M0 760 H310 L370 700 H660" />
+    <circle class="circuit-node cyan" cx="310" cy="760" r="4" />
+    <circle class="circuit-node" cx="660" cy="700" r="4" />
+
+    <path class="circuit-trace" d="M1600 790 H1250 L1180 720 H890" />
+    <path class="circuit-pulse" d="M1600 790 H1250 L1180 720 H890" />
+    <circle class="circuit-node" cx="1250" cy="790" r="4" />
+    <circle class="circuit-node cyan" cx="890" cy="720" r="4" />
+  </svg>
+
+  <canvas id="confetti-canvas" class="hidden"></canvas>
+
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-logo" aria-hidden="true">
+        <svg class="cyber-icon-inline" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M12 2L4 5v6.09c0 5.05 3.41 9.76 8 10.91 4.59-1.15 8-5.86 8-10.91V5l-8-3z"/>
+          <path d="M9 12l2 2 4-4"/>
+        </svg>
+      </div>
+      <div>
+        <div class="brand-title">CYBERDEFENSA · PHISHING &amp; DEEPFAKE · UTN</div>
+        <div class="brand-sub">&gt;_ Protocolo de simulación: nuevas amenazas e ingeniería social con IA</div>
+      </div>
+    </div>
+    <div class="topbar-meta">
+      <span class="pill pill-room">NODO: <strong id="header-room-code">...</strong></span>
+      <span class="pill">🛡️ <span id="header-player-count">0</span> agentes</span>
+      <button id="mute-btn" class="btn btn-ghost" type="button">🔊 Audio</button>
+    </div>
+  </header>
+
+  <main class="main-container">
+    <!-- LOBBY VIEW -->
+    <section id="view-lobby" class="lobby-grid view-animate">
+      <div class="card-white qr-box">
+        <div class="terminal-banner">🔒 ENLACE DE ACCESO SEGURO</div>
+        <div style="font-weight: 800; font-size: 1.05rem;">Escanea el QR o abre el enlace directo</div>
+        <div class="qr-frame">
+          <img id="lobby-qr-img" alt="Código QR para unirse a la sala" src="" />
+        </div>
+        <div class="room-code-big" id="lobby-room-code">------</div>
+        <div class="join-url-box" id="lobby-join-url">Cargando enlace...</div>
+        <div style="display: flex; gap: 8px; width: 100%; justify-content: center; flex-wrap: wrap;">
+          <button id="copy-link-btn" class="btn btn-accent" type="button">📋 Copiar enlace</button>
+          <a id="open-preview-link" class="btn btn-light" href="/" target="_blank" rel="noopener">Abrir terminal jugador ↗</a>
+        </div>
+        <div id="lan-helper" class="lan-banner hidden">
+          <div><strong>💡 ¿Participantes desde otro dispositivo?</strong></div>
+          <div id="lan-helper-text"></div>
+          <button id="use-lan-btn" class="btn btn-light" type="button" style="padding: 6px 12px; font-size: 0.82rem;">Usar enlace Wi-Fi en QR</button>
+        </div>
+      </div>
+
+      <div class="card-glass lobby-players-panel">
+        <div class="lobby-header-row">
+          <div>
+            <div class="terminal-banner">&gt;_ TERMINAL DE SALA EN VIVO</div>
+            <h1 style="margin: 0; font-size: 1.75rem;">Nodos Conectados</h1>
+            <p style="margin: 4px 0 0; color: var(--text-soft);">
+              Quienes ingresen por el enlace entran directo al sistema seguro.
+            </p>
+          </div>
+          <button id="start-game-btn" class="btn btn-primary btn-start-lg" type="button" disabled>
+            ▶ Comenzar
+          </button>
+        </div>
+
+        <div id="host-error-banner" class="hidden" style="background: rgba(255,42,95,0.28); border: 1px solid #FF2A5F; padding: 10px 14px; border-radius: 6px; font-weight: 700;"></div>
+
+        <div id="lobby-players-list" class="player-chips">
+          <div class="empty-lobby-hint">
+            Esperando autenticación de participantes desde el enlace o código QR...
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- COUNTDOWN VIEW -->
+    <section id="view-countdown" class="card-glass countdown-screen hidden">
+      <div id="cd-badge" class="category-badge">CONCEPTO DEEPFAKE</div>
+      <h2 id="cd-progress" style="margin: 14px 0 4px; font-size: 1.6rem;">Pregunta 1 de 10</h2>
+      <p style="margin: 0; color: var(--text-soft);">Inicializando simulación de ciberseguridad...</p>
+      <div id="cd-number" class="countdown-circle">3</div>
+    </section>
+
+    <!-- QUESTION VIEW -->
+    <section id="view-question" class="hidden">
+      <div class="question-hud">
+        <div class="timer-wrap">
+          <div id="q-timer-ring-box" class="timer-ring-box">
+            <svg class="timer-ring-svg" viewBox="0 0 64 64" aria-hidden="true">
+              <circle class="timer-ring-track" cx="32" cy="32" r="26"></circle>
+              <circle id="q-timer-ring" class="timer-ring-progress" cx="32" cy="32" r="26"></circle>
+            </svg>
+            <div id="q-timer-badge" class="timer-badge">30</div>
+          </div>
+          <div class="timer-bar-bg">
+            <div id="q-timer-bar" class="timer-bar-fill"></div>
+          </div>
+        </div>
+        <span class="pill" id="q-progress-pill">Pregunta 1 / 10</span>
+        <span class="pill">✅ Respuestas: <strong id="q-answer-count">0 / 0</strong></span>
+        <button id="end-question-btn" class="btn btn-ghost" type="button">Finalizar pregunta</button>
+      </div>
+
+      <div class="question-prompt-card">
+        <span id="q-badge" class="category-badge">CONCEPTO DEEPFAKE</span>
+        <h2 id="q-prompt" class="question-prompt-text">...</h2>
+      </div>
+
+      <div id="host-media-stage" class="media-stage hidden"></div>
+
+      <div id="host-options-grid" class="options-grid"></div>
+    </section>
+
+    <!-- RESULTS VIEW -->
+    <section id="view-results" class="hidden">
+      <div class="results-grid">
+        <div class="card-white">
+          <div style="display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;">
+            <span id="res-slide-ref" class="pill pill-room">Diapositiva</span>
+            <span id="res-answered-summary" class="mono" style="font-weight: 800; color: var(--neon-pink);"></span>
+          </div>
+          <h2 id="res-prompt" style="margin: 12px 0 6px; font-size: 1.25rem;"></h2>
+
+          <div id="res-chart" class="chart-bars"></div>
+          <div id="res-options-summary" class="options-grid" style="margin-top: 14px;"></div>
+
+          <div class="explanation-box">
+            <strong>💡 ANÁLISIS DE CIBERSEGURIDAD:</strong>
+            <div id="res-explanation" style="margin-top: 4px;"></div>
+          </div>
+        </div>
+
+        <div class="card-white">
+          <h3 style="margin: 0 0 12px; font-size: 1.25rem;">🛡️ Top 5 Agentes</h3>
+          <div id="res-leaderboard" class="leaderboard-list"></div>
+          <div style="margin-top: 20px; display: flex; justify-content: flex-end;">
+            <button id="next-question-btn" class="btn btn-primary" type="button" style="width: 100%; font-size: 1.05rem;">
+              Siguiente pregunta ➡
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PODIUM / SECURITY REPORT VIEW -->
+    <section id="view-podium" class="podium-wrapper hidden">
+      <div class="terminal-banner">📊 AUDITORÍA FINAL COMPLETADA · UTN</div>
+      <h1 style="margin: 6px 0 0; font-size: 2.15rem;">REPORTE DE SEGURIDAD · PODIO TOP 3</h1>
+      <p style="margin: 8px 0 0; color: var(--text-soft);">
+        Clasificación final de detección de Phishing, Vishing y Deepfakes con IA.
+      </p>
+
+      <div id="podium-stage" class="podium-stage"></div>
+
+      <div class="card-white" style="text-align: left; max-width: 850px; margin: 0 auto;">
+        <div style="display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap;">
+          <h3 style="margin: 0;">&gt;_ Registro Final de Seguridad (Ranking)</h3>
+          <button id="reset-game-btn" class="btn btn-accent" type="button">🔄 Nueva partida</button>
+        </div>
+        <table class="standings-table">
+          <thead>
+            <tr>
+              <th>Puesto</th>
+              <th>Agente</th>
+              <th>Amenazas detectadas</th>
+              <th>Puntaje</th>
+            </tr>
+          </thead>
+          <tbody id="podium-standings-body"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <div id="toast" class="toast hidden"></div>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="/media-renderer.js"></script>
+  <script src="/host.js"></script>
+</body>
+</html>
