@@ -159,6 +159,13 @@
       { tag: 'line', x1: 12, y1: 16, x2: 12, y2: 12 },
       { tag: 'circle', cx: 12, cy: 8, r: 0.7, fill: 'currentColor' }
     ],
+    shuffle: [
+      { tag: 'polyline', points: '16 3 21 3 21 8' },
+      { tag: 'line', x1: 4, y1: 20, x2: 21, y2: 3 },
+      { tag: 'polyline', points: '21 16 21 21 16 21' },
+      { tag: 'line', x1: 15, y1: 15, x2: 21, y2: 21 },
+      { tag: 'line', x1: 4, y1: 4, x2: 9, y2: 9 }
+    ],
     opt0: [
       { tag: 'polygon', points: '12 4 21 19 3 19', fill: 'currentColor' }
     ],

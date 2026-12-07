@@ -422,8 +422,10 @@
     avatarSlot.className = 'podium-avatar-slot';
     if (player) {
       avatarSlot.appendChild(
-        window.CyberCharacters.createPortrait(player.avatar || 'agent-1', {
-          size: 'md',
+        window.CyberCharacters.createAvatar(player.avatar || 'agent-1', {
+          view: 'podium',
+          size: 'podium',
+          place: placeNum,
           expression: 'happy'
         })
       );

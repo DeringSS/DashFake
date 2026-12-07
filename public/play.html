@@ -64,8 +64,24 @@
       </div>
 
       <form id="join-form">
-        <label style="font-weight: 800; font-size: 0.92rem; color: var(--neon-pink);">Selecciona tu personaje de agente</label>
-        <div id="avatar-picker" class="avatar-picker"></div>
+        <label style="font-weight: 800; font-size: 0.92rem; color: var(--neon-pink);">Personaliza tu personaje geométrico</label>
+        <div id="avatar-builder" class="avatar-builder">
+          <div class="avatar-preview-col">
+            <div id="avatar-preview-stage" class="avatar-preview-stage"></div>
+            <button id="avatar-random-btn" class="btn btn-accent btn-random-avatar" type="button">
+              <svg class="svg-icon svg-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <polyline points="16 3 21 3 21 8"/><line x1="4" y1="20" x2="21" y2="3"/>
+                <polyline points="21 16 21 21 16 21"/><line x1="15" y1="15" x2="21" y2="21"/><line x1="4" y1="4" x2="9" y2="9"/>
+              </svg>
+              <span>Aleatorio</span>
+            </button>
+          </div>
+          <div class="avatar-controls-col">
+            <div id="builder-quick-row" class="builder-quick-row"></div>
+            <div id="builder-tabs" class="builder-tabs" role="tablist"></div>
+            <div id="builder-panel" class="builder-panel"></div>
+          </div>
+        </div>
 
         <label for="player-name-input" style="font-weight: 800; font-size: 0.92rem; color: var(--neon-cyan); display: block; margin-bottom: 6px;">
           &gt;_ ID o alias del participante
@@ -187,6 +203,7 @@
           </svg>
           <span>REPORTE DE SEGURIDAD INDIVIDUAL</span>
         </div>
+        <div id="p-podium-fullbody" class="podium-player-fullbody"></div>
         <div id="p-podium-medal" class="podium-hero-icon"></div>
         <h1 id="p-podium-headline" style="margin: 8px 0 4px;">Evaluación completada</h1>
         <div id="p-podium-stats" class="mono" style="font-size: 1.15rem; font-weight: 800; color: var(--neon-cyan);"></div>

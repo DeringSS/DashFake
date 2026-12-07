@@ -159,11 +159,36 @@ async function runTests() {
     const roomCode = hostState.roomCode;
     console.log(`✓ Host initialized room ${roomCode}`);
 
-    // 3. Join 4 players using illustrated character IDs
+    // 3. Join 4 players using customized geometric avatar objects + legacy ID fallback
+    const customAnaAvatar = {
+      shape: 'triangle',
+      color: 'magenta',
+      eyes: 'star',
+      hair: 'spiky',
+      mouth: 'grin',
+      sparkle: 'starburst'
+    };
+    const customLuisAvatar = {
+      shape: 'diamond',
+      color: 'cyan',
+      eyes: 'cyber',
+      hair: 'mohawk',
+      mouth: 'cat',
+      sparkle: 'lightning'
+    };
+    const customSofiaAvatar = {
+      shape: 'square',
+      color: 'amber',
+      eyes: 'happy',
+      hair: 'bun',
+      mouth: 'smile',
+      sparkle: 'halo'
+    };
+
     const specs = [
-      { name: 'Ana', avatar: 'agent-1', useCode: false, correctUntil: 10 },
-      { name: 'Luis', avatar: 'agent-2', useCode: true, correctUntil: 8 },
-      { name: 'Sofía', avatar: 'agent-3', useCode: false, correctUntil: 6 },
+      { name: 'Ana', avatar: customAnaAvatar, useCode: false, correctUntil: 10 },
+      { name: 'Luis', avatar: customLuisAvatar, useCode: true, correctUntil: 8 },
+      { name: 'Sofía', avatar: customSofiaAvatar, useCode: false, correctUntil: 6 },
       { name: 'Carlos', avatar: 'agent-4', useCode: true, correctUntil: 3 }
     ];
 
@@ -172,17 +197,25 @@ async function runTests() {
       const sock = await connectClient(baseUrl);
       sockets.push(sock);
       const joinedPromise = onceEvent(sock, 'player:joined');
+      const hostLobbyPromise = onceEvent(host, 'room:players');
       sock.emit('player:join', {
         roomCode: spec.useCode ? roomCode : '',
         name: spec.name,
         avatar: spec.avatar
       });
-      const joined = await joinedPromise;
+      const [joined, hostLobby] = await Promise.all([joinedPromise, hostLobbyPromise]);
       assert.strictEqual(joined.roomCode, roomCode);
-      assert.strictEqual(joined.avatar, spec.avatar);
-      players.push({ ...spec, sock, playerId: joined.playerId });
+      assert.strictEqual(typeof joined.avatar, 'object', 'Sanitized avatar must be an object');
+      assert(joined.avatar.shape && joined.avatar.sparkle, 'Avatar object missing geometric keys');
+      if (typeof spec.avatar === 'object') {
+        assert.deepStrictEqual(joined.avatar, spec.avatar);
+      }
+      const listed = hostLobby.players.find((p) => p.id === joined.playerId);
+      assert(listed, 'Host room:players missing joined player');
+      assert.deepStrictEqual(listed.avatar, joined.avatar, 'Host room:players avatar mismatch');
+      players.push({ ...spec, avatar: joined.avatar, sock, playerId: joined.playerId });
     }
-    console.log('✓ 4 participants joined with cyberpunk character IDs');
+    console.log('✓ 4 participants joined with customized geometric avatars + legacy sanitization');
 
     // 4. Duplicate name check
     const dupSock = await connectClient(baseUrl);
@@ -202,11 +235,12 @@ async function runTests() {
     reconnectedSock.emit('player:join', {
       roomCode,
       name: 'Ana',
-      avatar: 'agent-1',
+      avatar: players[0].avatar,
       playerId: players[0].playerId
     });
     const rejoined = await rejoinedPromise;
     assert.strictEqual(rejoined.playerId, players[0].playerId);
+    assert.deepStrictEqual(rejoined.avatar, players[0].avatar);
     players[0].sock = reconnectedSock;
     console.log('✓ Session reconnection preserved playerId');
 
@@ -282,6 +316,8 @@ async function runTests() {
     assert.strictEqual(hostPodium.top3[2].name, 'Sofía');
     assert(hostPodium.top3[0].score > hostPodium.top3[1].score);
     assert(hostPodium.top3[1].score > hostPodium.top3[2].score);
+    assert.deepStrictEqual(hostPodium.top3[0].avatar, players[0].avatar);
+    assert.deepStrictEqual(hostPodium.top3[1].avatar, players[1].avatar);
     assert.strictEqual(anaPodium.me.rank, 1);
     console.log(
       `✓ Top-3 Podium verified: 1° ${hostPodium.top3[0].name} (${hostPodium.top3[0].score}), ` +

@@ -2,215 +2,155 @@
   'use strict';
 
   const SVG_NS = 'http://www.w3.org/2000/svg';
+  const INK = '#120820';
   let instanceCounter = 0;
 
-  const AGENTS = [
+  const SCHEMA = {
+    shape: [
+      { id: 'circle', label: 'Círculo' },
+      { id: 'square', label: 'Cuadrado' },
+      { id: 'triangle', label: 'Triángulo' },
+      { id: 'diamond', label: 'Rombo' }
+    ],
+    color: [
+      { id: 'magenta', label: 'Magenta Neón', top: '#ff7be9', mid: '#E01FD0', dark: '#6d0c68', rim: '#ffaff3' },
+      { id: 'cyan', label: 'Cian Cyber', top: '#8ff9ef', mid: '#2EE6D6', dark: '#0b6967', rim: '#c7fff9' },
+      { id: 'violet', label: 'Violeta Eléctrico', top: '#c48df9', mid: '#8b35e8', dark: '#3b0e75', rim: '#e4c4ff' },
+      { id: 'emerald', label: 'Verde Pulso', top: '#7dffc0', mid: '#00E676', dark: '#086b3a', rim: '#baffdd' },
+      { id: 'amber', label: 'Ámbar Solar', top: '#ffe07d', mid: '#FFB800', dark: '#8c5300', rim: '#fff0b8' },
+      { id: 'cobalt', label: 'Azul Cobalto', top: '#80bfff', mid: '#2563eb', dark: '#122b7a', rim: '#bfe0ff' }
+    ],
+    eyes: [
+      { id: 'classic', label: 'Clásicos' },
+      { id: 'cyber', label: 'Visor LED' },
+      { id: 'happy', label: 'Alegres' },
+      { id: 'focused', label: 'Decididos' },
+      { id: 'star', label: 'Estrella' }
+    ],
+    hair: [
+      { id: 'none', label: 'Sin pelo' },
+      { id: 'spiky', label: 'Puntas' },
+      { id: 'tuft', label: 'Mechón' },
+      { id: 'mohawk', label: 'Cresta Neón' },
+      { id: 'bangs', label: 'Flequillo' },
+      { id: 'bun', label: 'Moño' }
+    ],
+    mouth: [
+      { id: 'smile', label: 'Sonrisa' },
+      { id: 'grin', label: 'Entusiasta' },
+      { id: 'cool', label: 'Serio' },
+      { id: 'cat', label: 'Gato' },
+      { id: 'surprised', label: 'Asombro' }
+    ],
+    sparkle: [
+      { id: 'starburst', label: 'Estrella Neón' },
+      { id: 'halo', label: 'Anillo Orbital' },
+      { id: 'lightning', label: 'Rayos Cyber' },
+      { id: 'nova', label: 'Supernova' },
+      { id: 'prism', label: 'Cristales' }
+    ]
+  };
+
+  const SHAPE_METRICS = {
+    circle: { faceY: 4, hairY: -58, hairScale: 1 },
+    square: { faceY: 4, hairY: -55, hairScale: 1.05 },
+    triangle: { faceY: 16, hairY: -62, hairScale: 0.78 },
+    diamond: { faceY: 3, hairY: -65, hairScale: 0.82 }
+  };
+
+  const PRESETS = [
     {
       id: 'agent-1',
-      name: 'Kira',
-      role: 'Analista SOC',
-      skinTop: '#ecc1a1',
-      skinShadow: '#c38c69',
-      hairColor: '#1a1126',
-      hairHi: '#3d285c',
-      eyeColor: '#3a2218',
-      jacketMain: '#181b2e',
-      jacketAlt: '#262b47',
-      accent: '#2EE6D6',
-      rimLeft: '#E01FD0',
-      rimRight: '#2EE6D6',
-      jawWidth: 34,
-      hairStyle: 'sleek-bun',
-      collarStyle: 'cyber-collar',
-      facialHair: false,
-      glasses: false,
-      earpiece: 'cyan',
-      headset: false
+      name: 'Pulso',
+      role: 'Círculo Cian',
+      config: { shape: 'circle', color: 'cyan', eyes: 'classic', hair: 'spiky', mouth: 'smile', sparkle: 'starburst' }
     },
     {
       id: 'agent-2',
-      name: 'Mateo',
-      role: 'Cazador de Amenazas',
-      skinTop: '#dcae88',
-      skinShadow: '#ac754e',
-      hairColor: '#1b141c',
-      hairHi: '#423044',
-      eyeColor: '#2c1e16',
-      jacketMain: '#1c112a',
-      jacketAlt: '#2d1c44',
-      accent: '#E01FD0',
-      rimLeft: '#E01FD0',
-      rimRight: '#2EE6D6',
-      jawWidth: 38,
-      hairStyle: 'wavy-short',
-      collarStyle: 'hoodie-tech',
-      facialHair: 'stubble',
-      glasses: false,
-      earpiece: false,
-      headset: false
+      name: 'Delta',
+      role: 'Triángulo Magenta',
+      config: { shape: 'triangle', color: 'magenta', eyes: 'star', hair: 'bangs', mouth: 'grin', sparkle: 'nova' }
     },
     {
       id: 'agent-3',
-      name: 'Valeria',
-      role: 'Defensora de Red',
-      skinTop: '#f0cbb0',
-      skinShadow: '#c79370',
-      hairColor: '#241428',
-      hairHi: '#562960',
-      eyeColor: '#254a4d',
-      jacketMain: '#15192b',
-      jacketAlt: '#222b45',
-      accent: '#FF8AF0',
-      rimLeft: '#E01FD0',
-      rimRight: '#2EE6D6',
-      jawWidth: 33,
-      hairStyle: 'shoulder-parted',
-      collarStyle: 'tactical-collar',
-      facialHair: false,
-      glasses: false,
-      earpiece: 'silver',
-      headset: false
+      name: 'Bloque',
+      role: 'Cuadrado Cyber',
+      config: { shape: 'square', color: 'cobalt', eyes: 'cyber', hair: 'mohawk', mouth: 'cool', sparkle: 'lightning' }
     },
     {
       id: 'agent-4',
-      name: 'Diego',
-      role: 'Auditor Forense',
-      skinTop: '#c99773',
-      skinShadow: '#986644',
-      hairColor: '#17151f',
-      hairHi: '#39334d',
-      eyeColor: '#2a1d17',
-      jacketMain: '#141724',
-      jacketAlt: '#23283d',
-      accent: '#2EE6D6',
-      rimLeft: '#E01FD0',
-      rimRight: '#2EE6D6',
-      jawWidth: 37,
-      hairStyle: 'neat-side',
-      collarStyle: 'blazer',
-      facialHair: 'beard',
-      glasses: true,
-      earpiece: false,
-      headset: false
+      name: 'Prisma',
+      role: 'Rombo Violeta',
+      config: { shape: 'diamond', color: 'violet', eyes: 'focused', hair: 'tuft', mouth: 'smile', sparkle: 'prism' }
     },
     {
       id: 'agent-5',
-      name: 'Camila',
-      role: 'Especialista Cripto',
-      skinTop: '#e7bba0',
-      skinShadow: '#bb8464',
-      hairColor: '#161124',
-      hairHi: '#482866',
-      eyeColor: '#362338',
-      jacketMain: '#1e1029',
-      jacketAlt: '#331c45',
-      accent: '#FF8AF0',
-      rimLeft: '#E01FD0',
-      rimRight: '#2EE6D6',
-      jawWidth: 33,
-      hairStyle: 'asym-bob',
-      collarStyle: 'high-collar',
-      facialHair: false,
-      glasses: false,
-      earpiece: false,
-      headset: false
+      name: 'Spark',
+      role: 'Círculo Ámbar',
+      config: { shape: 'circle', color: 'amber', eyes: 'happy', hair: 'bun', mouth: 'cat', sparkle: 'halo' }
     },
     {
       id: 'agent-6',
-      name: 'Sebastián',
-      role: 'Respuesta a Incidentes',
-      skinTop: '#b8825e',
-      skinShadow: '#875436',
-      hairColor: '#141218',
-      hairHi: '#312c3c',
-      eyeColor: '#241813',
-      jacketMain: '#121c26',
-      jacketAlt: '#1e3040',
-      accent: '#2EE6D6',
-      rimLeft: '#E01FD0',
-      rimRight: '#2EE6D6',
-      jawWidth: 39,
-      hairStyle: 'clean-fade',
-      collarStyle: 'tactical-collar',
-      facialHair: 'stubble',
-      glasses: false,
-      earpiece: 'cyan',
-      headset: false
+      name: 'Nexo',
+      role: 'Cuadrado Verde',
+      config: { shape: 'square', color: 'emerald', eyes: 'classic', hair: 'spiky', mouth: 'surprised', sparkle: 'starburst' }
     }
   ];
 
-  const CALLERS = [
-    {
-      id: 'caller-1',
+  const CALLERS = {
+    'caller-1': {
       name: 'Sofía Vargas',
       role: 'Monitoreo · Banco Aurora',
-      skinTop: '#ecc3a6',
-      skinShadow: '#c18c6a',
-      hairColor: '#221521',
-      hairHi: '#4a2d48',
-      eyeColor: '#332018',
-      jacketMain: '#191b2c',
-      jacketAlt: '#272c47',
-      accent: '#2EE6D6',
-      rimLeft: '#E01FD0',
-      rimRight: '#2EE6D6',
-      jawWidth: 33,
-      hairStyle: 'sleek-bun',
-      collarStyle: 'blazer',
-      facialHair: false,
-      glasses: false,
-      earpiece: false,
-      headset: true
+      hasHeadset: true,
+      config: { shape: 'circle', color: 'cyan', eyes: 'classic', hair: 'bun', mouth: 'smile', sparkle: 'halo' }
     },
-    {
-      id: 'caller-2',
+    'caller-2': {
       name: 'Andrés Méndez',
       role: 'Dirección Financiera · Grupo Solís',
-      skinTop: '#d7a887',
-      skinShadow: '#a37151',
-      hairColor: '#2a2835',
-      hairHi: '#6b677e',
-      eyeColor: '#2a211b',
-      jacketMain: '#141622',
-      jacketAlt: '#252a3f',
-      accent: '#E01FD0',
-      rimLeft: '#E01FD0',
-      rimRight: '#2EE6D6',
-      jawWidth: 39,
-      hairStyle: 'exec-swept',
-      collarStyle: 'blazer',
-      facialHair: 'stubble',
-      glasses: false,
-      earpiece: false,
-      headset: false
+      hasHeadset: false,
+      config: { shape: 'diamond', color: 'magenta', eyes: 'focused', hair: 'tuft', mouth: 'cool', sparkle: 'nova' }
     },
-    {
-      id: 'caller-3',
+    'caller-3': {
       name: 'Daniela Rojas',
       role: 'Mesa de Ayuda TI · Industrias Solís',
-      skinTop: '#f0ccb3',
-      skinShadow: '#c49272',
-      hairColor: '#1f1722',
-      hairHi: '#4b3352',
-      eyeColor: '#2e453b',
-      jacketMain: '#13202a',
-      jacketAlt: '#1e3545',
-      accent: '#2EE6D6',
-      rimLeft: '#E01FD0',
-      rimRight: '#2EE6D6',
-      jawWidth: 33,
-      hairStyle: 'shoulder-parted',
-      collarStyle: 'polo-tech',
-      facialHair: false,
-      glasses: false,
-      earpiece: 'silver',
-      headset: false
+      hasHeadset: true,
+      config: { shape: 'square', color: 'emerald', eyes: 'happy', hair: 'bangs', mouth: 'smile', sparkle: 'prism' }
     }
-  ];
+  };
 
-  const ALL_BY_ID = new Map(
-    [...AGENTS, ...CALLERS].map((c) => [c.id, c])
-  );
+  function findOption(group, id) {
+    const list = SCHEMA[group];
+    return list.find((item) => item.id === id) || list[0];
+  }
+
+  function normalizeAvatar(input) {
+    if (typeof input === 'string') {
+      if (CALLERS[input]) return { ...CALLERS[input].config };
+      const preset = PRESETS.find((p) => p.id === input);
+      if (preset) return { ...preset.config };
+    }
+    const base = PRESETS[0].config;
+    if (!input || typeof input !== 'object') {
+      return { ...base };
+    }
+    const clean = {};
+    Object.keys(SCHEMA).forEach((key) => {
+      clean[key] = findOption(key, input[key]).id;
+    });
+    return clean;
+  }
+
+  function randomAvatar() {
+    const pick = (arr) => arr[Math.floor(Math.random() * arr.length)].id;
+    return {
+      shape: pick(SCHEMA.shape),
+      color: pick(SCHEMA.color),
+      eyes: pick(SCHEMA.eyes),
+      hair: pick(SCHEMA.hair),
+      mouth: pick(SCHEMA.mouth),
+      sparkle: pick(SCHEMA.sparkle)
+    };
+  }
 
   function svgEl(tag, attrs = {}) {
     const node = document.createElementNS(SVG_NS, tag);
@@ -222,687 +162,544 @@
     return node;
   }
 
-  function buildBackHair(spec, defsIds) {
-    const g = svgEl('g', { class: 'char-hair-back' });
-    if (spec.hairStyle === 'shoulder-parted') {
-      g.appendChild(
-        svgEl('path', {
-          d: 'M62 78 C54 114, 52 152, 60 176 L160 176 C168 152, 166 114, 158 78 C148 44, 72 44, 62 78 Z',
-          fill: `url(#${defsIds.hairGrad})`
-        })
-      );
-    } else if (spec.hairStyle === 'asym-bob') {
-      g.appendChild(
-        svgEl('path', {
-          d: 'M61 80 C55 112, 57 142, 67 154 L153 150 C162 136, 164 108, 157 78 C146 42, 74 42, 61 80 Z',
-          fill: `url(#${defsIds.hairGrad})`
-        })
-      );
-    } else if (spec.hairStyle === 'sleek-bun') {
-      g.appendChild(
-        svgEl('circle', {
-          cx: 110,
-          cy: 39,
-          r: 20,
-          fill: `url(#${defsIds.hairGrad})`
-        })
-      );
+  function createDefs(svg, uid, col, isPodium) {
+    const defs = svgEl('defs');
+
+    const bgGrad = svgEl('radialGradient', { id: `bg-${uid}`, cx: '50%', cy: '45%', r: '68%' });
+    bgGrad.appendChild(svgEl('stop', { offset: '0%', 'stop-color': '#230a40' }));
+    bgGrad.appendChild(svgEl('stop', { offset: '100%', 'stop-color': '#090212' }));
+    defs.appendChild(bgGrad);
+
+    const bodyGrad = svgEl('linearGradient', { id: `body-${uid}`, x1: '20%', y1: '0%', x2: '85%', y2: '100%' });
+    bodyGrad.appendChild(svgEl('stop', { offset: '0%', 'stop-color': col.top }));
+    bodyGrad.appendChild(svgEl('stop', { offset: '48%', 'stop-color': col.mid }));
+    bodyGrad.appendChild(svgEl('stop', { offset: '100%', 'stop-color': col.dark }));
+    defs.appendChild(bodyGrad);
+
+    const glowGrad = svgEl('radialGradient', { id: `glow-${uid}`, cx: '50%', cy: '50%', r: '50%' });
+    glowGrad.appendChild(svgEl('stop', { offset: '0%', 'stop-color': col.rim, 'stop-opacity': '0.65' }));
+    glowGrad.appendChild(svgEl('stop', { offset: '55%', 'stop-color': col.mid, 'stop-opacity': '0.24' }));
+    glowGrad.appendChild(svgEl('stop', { offset: '100%', 'stop-color': col.mid, 'stop-opacity': '0' }));
+    defs.appendChild(glowGrad);
+
+    if (!isPodium) {
+      const clip = svgEl('clipPath', { id: `clip-${uid}` });
+      clip.appendChild(svgEl('rect', { x: 2, y: 2, width: 216, height: 216, rx: 18 }));
+      defs.appendChild(clip);
     }
-    return g;
+
+    svg.appendChild(defs);
   }
 
-  function buildFrontHair(spec, defsIds) {
-    const g = svgEl('g', { class: 'char-hair-front' });
-    const fill = `url(#${defsIds.hairGrad})`;
+  function buildDestello(cfg, col, active) {
+    const g = svgEl('g', {
+      class: `destello-layer destello-${cfg.sparkle}${active ? ' destello-active' : ' destello-subtle'}`
+    });
 
-    if (spec.hairStyle === 'sleek-bun') {
-      g.appendChild(
-        svgEl('path', {
-          d: 'M67 88 C66 48, 154 48, 153 88 C147 64, 127 57, 110 61 C93 57, 73 64, 67 88 Z',
-          fill
-        })
-      );
-      g.appendChild(
-        svgEl('path', {
-          d: 'M76 66 C92 53, 126 53, 144 65',
-          stroke: spec.hairHi,
-          'stroke-width': 2.2,
-          fill: 'none',
-          opacity: 0.7
-        })
-      );
-    } else if (spec.hairStyle === 'wavy-short') {
-      g.appendChild(
-        svgEl('path', {
-          d: 'M66 94 C63 54, 86 38, 113 40 C141 42, 158 59, 154 94 C150 74, 137 64, 120 65 C106 66, 94 60, 84 68 C74 75, 71 84, 66 94 Z',
-          fill
-        })
-      );
-      g.appendChild(
-        svgEl('path', {
-          d: 'M82 52 C100 45, 124 47, 138 56',
-          stroke: spec.hairHi,
-          'stroke-width': 2.4,
-          fill: 'none',
-          opacity: 0.75
-        })
-      );
-    } else if (spec.hairStyle === 'shoulder-parted') {
-      g.appendChild(
-        svgEl('path', {
-          d: 'M65 96 C65 50, 155 50, 155 96 C148 70, 130 60, 114 63 C98 66, 75 72, 65 96 Z',
-          fill
-        })
-      );
-      g.appendChild(
-        svgEl('path', {
-          d: 'M113 60 C128 63, 143 72, 148 92',
-          stroke: spec.hairHi,
-          'stroke-width': 2,
-          fill: 'none',
-          opacity: 0.65
-        })
-      );
-    } else if (spec.hairStyle === 'neat-side' || spec.hairStyle === 'exec-swept') {
-      g.appendChild(
-        svgEl('path', {
-          d: 'M67 93 C64 51, 88 38, 116 41 C143 44, 156 60, 153 93 C149 72, 135 62, 115 62 C93 62, 77 69, 67 93 Z',
-          fill
-        })
-      );
-      g.appendChild(
-        svgEl('path', {
-          d: 'M84 53 C103 46, 128 48, 141 59',
-          stroke: spec.hairHi,
-          'stroke-width': 2.5,
-          fill: 'none',
-          opacity: 0.8
-        })
-      );
-    } else if (spec.hairStyle === 'asym-bob') {
-      g.appendChild(
-        svgEl('path', {
-          d: 'M65 96 C64 46, 154 46, 155 95 C148 72, 132 61, 112 64 C95 66, 79 80, 65 96 Z',
-          fill
-        })
-      );
-      g.appendChild(
-        svgEl('path', {
-          d: 'M71 78 C72 106, 74 128, 82 142 C72 135, 65 112, 65 92 Z',
-          fill
-        })
-      );
-    } else if (spec.hairStyle === 'clean-fade') {
-      g.appendChild(
-        svgEl('path', {
-          d: 'M68 88 C67 52, 86 41, 110 41 C134 41, 153 52, 152 88 C148 68, 136 60, 110 60 C84 60, 72 68, 68 88 Z',
-          fill
-        })
-      );
+    if (!active) {
+      // Gentle subtle ambient corner twinkles when not on podium/preview burst
+      [
+        { x: -66, y: -56, s: 0.7 },
+        { x: 68, y: -48, s: 0.6 },
+        { x: 62, y: 58, s: 0.55 }
+      ].forEach((pt) => {
+        g.appendChild(svgEl('path', {
+          d: 'M0 -10 L2.6 -2.6 L10 0 L2.6 2.6 L0 10 L-2.6 2.6 L-10 0 L-2.6 -2.6 Z',
+          transform: `translate(${pt.x}, ${pt.y}) scale(${pt.s})`,
+          fill: col.rim,
+          opacity: 0.55
+        }));
+      });
+      return g;
     }
-    return g;
-  }
 
-  function buildTorso(spec, defsIds) {
-    const g = svgEl('g', { class: 'char-torso' });
-
-    // Neck + chin cast shadow
-    g.appendChild(
-      svgEl('path', {
-        d: 'M92 142 L90 176 L130 176 L128 142 Z',
-        fill: `url(#${defsIds.skinGrad})`
-      })
-    );
-    g.appendChild(
-      svgEl('ellipse', {
-        cx: 110,
-        cy: 147,
-        rx: 20,
-        ry: 9,
-        fill: spec.skinShadow,
-        opacity: 0.65
-      })
-    );
-
-    // Base shoulders & inner dark shirt
-    g.appendChild(
-      svgEl('path', {
-        d: 'M24 222 C28 184, 58 164, 88 162 L132 162 C162 164, 192 184, 196 222 Z',
-        fill: spec.jacketMain
-      })
-    );
-    g.appendChild(
-      svgEl('path', {
-        d: 'M86 162 L110 206 L134 162 Z',
-        fill: '#0a0514'
-      })
-    );
-
-    // Jacket / collar design
-    if (spec.collarStyle === 'blazer') {
-      g.appendChild(
-        svgEl('path', {
-          d: 'M84 162 L74 198 L104 220 L92 162 Z M136 162 L146 198 L116 220 L128 162 Z',
-          fill: spec.jacketAlt
-        })
-      );
-      g.appendChild(
-        svgEl('path', {
-          d: 'M86 163 L106 218 M134 163 L114 218',
-          stroke: spec.accent,
+    if (cfg.sparkle === 'starburst') {
+      g.appendChild(svgEl('circle', {
+        cx: 0, cy: 0, r: 78, fill: 'none', stroke: col.rim, 'stroke-width': 3, class: 'sparkle-shockwave'
+      }));
+      const spinG = svgEl('g', { class: 'sparkle-spin' });
+      [0, 60, 120, 180, 240, 300].forEach((deg, idx) => {
+        const rad = (deg * Math.PI) / 180;
+        const dist = idx % 2 === 0 ? 86 : 74;
+        const sx = Math.cos(rad) * dist;
+        const sy = Math.sin(rad) * dist;
+        const sc = idx % 2 === 0 ? 1.25 : 0.9;
+        spinG.appendChild(svgEl('path', {
+          d: 'M0 -13 L3.5 -3.5 L13 0 L3.5 3.5 L0 13 L-3.5 3.5 L-13 0 L-3.5 -3.5 Z',
+          transform: `translate(${sx.toFixed(1)}, ${sy.toFixed(1)}) scale(${sc})`,
+          fill: idx % 2 === 0 ? '#ffffff' : col.rim,
+          stroke: INK,
           'stroke-width': 1.4,
-          opacity: 0.65
-        })
-      );
-    } else if (spec.collarStyle === 'high-collar' || spec.collarStyle === 'tactical-collar') {
-      g.appendChild(
-        svgEl('path', {
-          d: 'M72 164 L84 148 L96 166 L124 166 L136 148 L148 164 L138 222 L82 222 Z',
-          fill: spec.jacketAlt
-        })
-      );
-      g.appendChild(
-        svgEl('path', {
-          d: 'M84 150 L96 167 L124 167 L136 150',
-          fill: 'none',
-          stroke: spec.accent,
-          'stroke-width': 1.8,
-          opacity: 0.8
-        })
-      );
-    } else if (spec.collarStyle === 'hoodie-tech') {
-      g.appendChild(
-        svgEl('path', {
-          d: 'M64 172 C72 152, 88 150, 94 165 L126 165 C132 150, 148 152, 156 172 L146 222 L74 222 Z',
-          fill: spec.jacketAlt
-        })
-      );
-      g.appendChild(
-        svgEl('path', {
-          d: 'M76 172 L96 220 M144 172 L124 220',
-          stroke: spec.accent,
-          'stroke-width': 1.6,
-          opacity: 0.65
-        })
-      );
+          class: 'sparkle-twinkle'
+        }));
+      });
+      g.appendChild(spinG);
+    } else if (cfg.sparkle === 'halo') {
+      g.appendChild(svgEl('circle', {
+        cx: 0, cy: 0, r: 84, fill: 'none', stroke: col.rim, 'stroke-width': 3.5,
+        'stroke-dasharray': '18 10', class: 'sparkle-spin'
+      }));
+      g.appendChild(svgEl('circle', {
+        cx: 0, cy: 0, r: 98, fill: 'none', stroke: col.mid, 'stroke-width': 2.5,
+        'stroke-dasharray': '8 14', class: 'sparkle-spin-rev'
+      }));
+      g.appendChild(svgEl('circle', {
+        cx: 0, cy: 0, r: 74, fill: 'none', stroke: '#ffffff', 'stroke-width': 2,
+        opacity: 0.7, class: 'sparkle-shockwave'
+      }));
+    } else if (cfg.sparkle === 'lightning') {
+      const bolts = [
+        { tx: -76, ty: -46, rot: -28 },
+        { tx: 76, ty: -44, rot: 28 },
+        { tx: -86, ty: 18, rot: -65 },
+        { tx: 86, ty: 20, rot: 65 },
+        { tx: -54, ty: 72, rot: -130 },
+        { tx: 56, ty: 70, rot: 130 }
+      ];
+      bolts.forEach((b, idx) => {
+        const boltG = svgEl('g', {
+          transform: `translate(${b.tx}, ${b.ty}) rotate(${b.rot})`,
+          class: `sparkle-bolt bolt-${idx % 2}`
+        });
+        boltG.appendChild(svgEl('polygon', {
+          points: '0,-18 -9,2 -1,2 -6,18 10,-2 2,-2',
+          fill: idx % 2 === 0 ? '#ffffff' : col.rim,
+          stroke: INK,
+          'stroke-width': 2
+        }));
+        g.appendChild(boltG);
+      });
+    } else if (cfg.sparkle === 'nova') {
+      const raysG = svgEl('g', { class: 'sparkle-spin-slow' });
+      for (let i = 0; i < 10; i += 1) {
+        const deg = i * 36;
+        raysG.appendChild(svgEl('polygon', {
+          points: '0,-20 6,-106 -6,-106',
+          transform: `rotate(${deg})`,
+          fill: i % 2 === 0 ? col.rim : col.mid,
+          opacity: i % 2 === 0 ? 0.52 : 0.32
+        }));
+      }
+      g.appendChild(raysG);
+      [0, 45, 90, 135, 180, 225, 270, 315].forEach((deg, i) => {
+        const rad = (deg * Math.PI) / 180;
+        const r = i % 2 === 0 ? 86 : 70;
+        g.appendChild(svgEl('circle', {
+          cx: Math.cos(rad) * r,
+          cy: Math.sin(rad) * r,
+          r: i % 2 === 0 ? 5.5 : 3.8,
+          fill: '#ffffff',
+          class: 'sparkle-twinkle'
+        }));
+      });
     } else {
-      // cyber-collar / polo-tech
-      g.appendChild(
-        svgEl('path', {
-          d: 'M74 164 L92 154 L106 184 L114 184 L128 154 L146 164 L142 222 L78 222 Z',
-          fill: spec.jacketAlt
-        })
-      );
-      g.appendChild(
-        svgEl('path', {
-          d: 'M92 155 L110 188 L128 155',
-          fill: 'none',
-          stroke: spec.accent,
-          'stroke-width': 2,
-          opacity: 0.78
-        })
-      );
+      // prism — orbiting glowing geometric crystals
+      const orbitG = svgEl('g', { class: 'sparkle-spin' });
+      [0, 72, 144, 216, 288].forEach((deg, i) => {
+        const rad = (deg * Math.PI) / 180;
+        const dist = 86;
+        const sx = Math.cos(rad) * dist;
+        const sy = Math.sin(rad) * dist;
+        orbitG.appendChild(svgEl('polygon', {
+          points: '0,-12 9,0 0,12 -9,0',
+          transform: `translate(${sx.toFixed(1)}, ${sy.toFixed(1)}) rotate(${deg})`,
+          fill: i % 2 === 0 ? col.rim : '#ffffff',
+          stroke: INK,
+          'stroke-width': 2.2,
+          class: 'sparkle-twinkle'
+        }));
+      });
+      g.appendChild(orbitG);
     }
-
-    // Dual neon rim contour lines along shoulders
-    g.appendChild(
-      svgEl('path', {
-        d: 'M28 219 C32 186, 58 168, 86 164',
-        fill: 'none',
-        stroke: spec.rimLeft,
-        'stroke-width': 2.2,
-        opacity: 0.85
-      })
-    );
-    g.appendChild(
-      svgEl('path', {
-        d: 'M192 219 C188 186, 162 168, 134 164',
-        fill: 'none',
-        stroke: spec.rimRight,
-        'stroke-width': 2.2,
-        opacity: 0.85
-      })
-    );
 
     return g;
   }
 
-  function buildFace(spec, defsIds) {
-    const g = svgEl('g', { class: 'char-head-group' });
-    const jw = spec.jawWidth;
+  function buildGeometricBody(cfg, col, uid) {
+    const g = svgEl('g', { class: 'geo-body' });
+    const strokeAttr = {
+      fill: `url(#body-${uid})`,
+      stroke: INK,
+      'stroke-width': 4,
+      'stroke-linejoin': 'round'
+    };
 
-    // Ears
-    g.appendChild(
-      svgEl('ellipse', {
-        cx: 110 - jw - 4,
-        cy: 106,
-        rx: 6.5,
-        ry: 11,
-        fill: spec.skinShadow
-      })
-    );
-    g.appendChild(
-      svgEl('ellipse', {
-        cx: 110 + jw + 4,
-        cy: 106,
-        rx: 6.5,
-        ry: 11,
-        fill: spec.skinShadow
-      })
-    );
-
-    // Sculpted human head silhouette
-    const headD = [
-      `M${110 - jw} 88`,
-      `C${110 - jw} 58, ${110 + jw} 58, ${110 + jw} 88`,
-      `C${110 + jw} 112, ${110 + jw - 6} 131, 122 141`,
-      `C116 146, 104 146, 98 141`,
-      `C${110 - jw + 6} 131, ${110 - jw} 112, ${110 - jw} 88 Z`
-    ].join(' ');
-    g.appendChild(
-      svgEl('path', {
-        d: headD,
-        fill: `url(#${defsIds.skinGrad})`,
-        stroke: spec.rimRight,
-        'stroke-width': 0.9,
-        'stroke-opacity': 0.45
-      })
-    );
-
-    // Subtle cheek / temple shading for dimensional realism
-    g.appendChild(
-      svgEl('path', {
-        d: `M${110 - jw + 3} 102 C${110 - jw + 6} 122, 95 136, 103 141 C90 135, ${110 - jw} 118, ${110 - jw + 1} 98 Z`,
-        fill: spec.skinShadow,
-        opacity: 0.28
-      })
-    );
-
-    // Optional facial hair
-    if (spec.facialHair === 'beard') {
-      g.appendChild(
-        svgEl('path', {
-          d: `M${110 - jw + 3} 110 C${110 - jw + 6} 132, 98 145, 110 146 C122 145, ${110 + jw - 6} 132, ${110 + jw - 3} 110 C134 126, 122 136, 110 136 C98 136, 86 126, ${110 - jw + 3} 110 Z`,
-          fill: spec.hairColor,
-          opacity: 0.58
-        })
-      );
-    } else if (spec.facialHair === 'stubble') {
-      g.appendChild(
-        svgEl('path', {
-          d: `M${110 - jw + 4} 114 C${110 - jw + 8} 133, 98 143, 110 144 C122 143, ${110 + jw - 8} 133, ${110 + jw - 4} 114 C132 128, 120 137, 110 137 C100 137, 88 128, ${110 - jw + 4} 114 Z`,
-          fill: spec.hairColor,
-          opacity: 0.22
-        })
-      );
+    if (cfg.shape === 'circle') {
+      g.appendChild(svgEl('circle', { cx: 0, cy: 0, r: 62, fill: 'none', stroke: col.rim, 'stroke-width': 2.6, opacity: 0.7 }));
+      g.appendChild(svgEl('circle', { cx: 0, cy: 0, r: 58, ...strokeAttr }));
+      g.appendChild(svgEl('path', {
+        d: 'M-40 -26 C-28 -44, -6 -50, 14 -46',
+        fill: 'none', stroke: '#ffffff', 'stroke-width': 5, 'stroke-linecap': 'round', opacity: 0.45
+      }));
+    } else if (cfg.shape === 'square') {
+      g.appendChild(svgEl('rect', { x: -58, y: -58, width: 116, height: 116, rx: 24, fill: 'none', stroke: col.rim, 'stroke-width': 2.6, opacity: 0.7 }));
+      g.appendChild(svgEl('rect', { x: -54, y: -54, width: 108, height: 108, rx: 22, ...strokeAttr }));
+      g.appendChild(svgEl('path', {
+        d: 'M-36 -42 H18',
+        fill: 'none', stroke: '#ffffff', 'stroke-width': 5, 'stroke-linecap': 'round', opacity: 0.45
+      }));
+    } else if (cfg.shape === 'triangle') {
+      const triD = 'M-8 -56 Q0 -68 8 -56 L58 36 Q66 52 50 52 L-50 52 Q-66 52 -58 36 Z';
+      g.appendChild(svgEl('path', {
+        d: triD, fill: 'none', stroke: col.rim, 'stroke-width': 6.5, opacity: 0.45
+      }));
+      g.appendChild(svgEl('path', { d: triD, ...strokeAttr }));
+      g.appendChild(svgEl('path', {
+        d: 'M-16 -22 L-4 -44',
+        fill: 'none', stroke: '#ffffff', 'stroke-width': 4.5, 'stroke-linecap': 'round', opacity: 0.45
+      }));
+    } else {
+      // diamond
+      const diaD = 'M-6 -60 Q0 -68 6 -60 L58 -6 Q66 0 58 6 L6 60 Q0 68 -6 60 L-58 6 Q-66 0 -58 -6 Z';
+      g.appendChild(svgEl('path', {
+        d: diaD, fill: 'none', stroke: col.rim, 'stroke-width': 6.5, opacity: 0.45
+      }));
+      g.appendChild(svgEl('path', { d: diaD, ...strokeAttr }));
+      g.appendChild(svgEl('path', {
+        d: 'M-26 -24 L-4 -46',
+        fill: 'none', stroke: '#ffffff', 'stroke-width': 4.5, 'stroke-linecap': 'round', opacity: 0.45
+      }));
     }
 
-    // Eyebrows
-    const brows = svgEl('g', { class: 'char-brows' });
-    brows.appendChild(
-      svgEl('path', {
-        d: 'M84 91 Q93 87 102 90',
-        fill: 'none',
-        stroke: spec.hairColor,
-        'stroke-width': 2.8,
-        'stroke-linecap': 'round'
-      })
-    );
-    brows.appendChild(
-      svgEl('path', {
-        d: 'M118 90 Q127 87 136 91',
-        fill: 'none',
-        stroke: spec.hairColor,
-        'stroke-width': 2.8,
-        'stroke-linecap': 'round'
-      })
-    );
-    g.appendChild(brows);
+    return g;
+  }
 
-    // Eyes + animated upper eyelids
-    const eyeCenters = [93, 127];
-    eyeCenters.forEach((ex) => {
+  function buildHair(cfg, col) {
+    const metrics = SHAPE_METRICS[cfg.shape] || SHAPE_METRICS.circle;
+    const g = svgEl('g', {
+      class: 'geo-hair',
+      transform: `translate(0, ${metrics.hairY}) scale(${metrics.hairScale})`
+    });
+    if (cfg.hair === 'none') return g;
+
+    const hairFill = col.dark;
+    const hiStroke = col.rim;
+    const baseAttr = {
+      fill: hairFill,
+      stroke: INK,
+      'stroke-width': 3.4,
+      'stroke-linejoin': 'round'
+    };
+
+    if (cfg.hair === 'spiky') {
+      g.appendChild(svgEl('path', {
+        d: 'M-34 8 L-38 -12 L-20 -6 L-12 -28 L0 -12 L16 -28 L20 -6 L38 -10 L32 8 Q0 2 -34 8 Z',
+        ...baseAttr
+      }));
+      g.appendChild(svgEl('path', {
+        d: 'M-16 -10 L-10 -20 M10 -12 L15 -20',
+        stroke: hiStroke, 'stroke-width': 2.5, 'stroke-linecap': 'round'
+      }));
+    } else if (cfg.hair === 'tuft') {
+      g.appendChild(svgEl('path', {
+        d: 'M-14 6 C-20 -12, -4 -28, 22 -24 C14 -14, 18 -4, 30 -6 C18 6, 4 6, -14 6 Z',
+        ...baseAttr
+      }));
+      g.appendChild(svgEl('path', {
+        d: 'M-4 -10 C4 -18, 12 -18, 16 -16',
+        fill: 'none', stroke: hiStroke, 'stroke-width': 2.4, 'stroke-linecap': 'round'
+      }));
+    } else if (cfg.hair === 'mohawk') {
+      g.appendChild(svgEl('path', {
+        d: 'M-14 6 L-16 -24 L-2 -34 L12 -26 L18 -32 L16 6 Z',
+        fill: col.rim, stroke: INK, 'stroke-width': 3.4, 'stroke-linejoin': 'round'
+      }));
+      g.appendChild(svgEl('path', {
+        d: 'M-6 -14 L0 -25 L8 -16',
+        fill: 'none', stroke: '#ffffff', 'stroke-width': 2.4, 'stroke-linecap': 'round'
+      }));
+    } else if (cfg.hair === 'bangs') {
+      g.appendChild(svgEl('path', {
+        d: 'M-38 14 C-34 -14, 34 -14, 38 14 L24 4 L12 14 L0 2 L-12 14 L-24 4 Z',
+        ...baseAttr
+      }));
+      g.appendChild(svgEl('path', {
+        d: 'M-22 -2 Q0 -8 22 -2',
+        fill: 'none', stroke: hiStroke, 'stroke-width': 2.4, 'stroke-linecap': 'round'
+      }));
+    } else {
+      // bun
+      g.appendChild(svgEl('circle', { cx: 0, cy: -14, r: 16, ...baseAttr }));
+      g.appendChild(svgEl('path', {
+        d: 'M-28 8 Q0 -6 28 8',
+        fill: 'none', stroke: INK, 'stroke-width': 5, 'stroke-linecap': 'round'
+      }));
+      g.appendChild(svgEl('path', {
+        d: 'M-7 -20 C-2 -24, 6 -23, 8 -16',
+        fill: 'none', stroke: hiStroke, 'stroke-width': 2.6, 'stroke-linecap': 'round'
+      }));
+    }
+
+    return g;
+  }
+
+  function buildEyes(cfg, col, faceY) {
+    const g = svgEl('g', {
+      class: 'geo-eyes',
+      transform: `translate(0, ${faceY - 12})`
+    });
+
+    if (cfg.eyes === 'cyber') {
+      // Glowing cyber visor eyes
+      g.appendChild(svgEl('rect', {
+        x: -36, y: -11, width: 72, height: 22, rx: 10,
+        fill: '#0b0818', stroke: INK, 'stroke-width': 3
+      }));
+      g.appendChild(svgEl('rect', {
+        x: -25, y: -5, width: 17, height: 10, rx: 4,
+        fill: col.rim
+      }));
+      g.appendChild(svgEl('rect', {
+        x: 8, y: -5, width: 17, height: 10, rx: 4,
+        fill: col.rim
+      }));
+      g.appendChild(svgEl('line', {
+        x1: -28, y1: -8, x2: 28, y2: -8,
+        stroke: '#ffffff', 'stroke-width': 1.6, opacity: 0.55
+      }));
+      return g;
+    }
+
+    [-18, 18].forEach((ex) => {
       const eyeG = svgEl('g', { class: 'char-eye-wrap' });
-      eyeG.appendChild(
-        svgEl('ellipse', {
-          cx: ex,
-          cy: 99,
-          rx: 7.4,
-          ry: 4.3,
-          fill: '#f3f5fa'
-        })
-      );
-      eyeG.appendChild(
-        svgEl('circle', {
-          cx: ex,
-          cy: 99,
-          r: 3.6,
-          fill: spec.eyeColor
-        })
-      );
-      eyeG.appendChild(
-        svgEl('circle', {
-          cx: ex,
-          cy: 99,
-          r: 1.8,
-          fill: '#0c0814'
-        })
-      );
-      // Specular catchlight
-      eyeG.appendChild(
-        svgEl('circle', {
-          cx: ex + 1.3,
-          cy: 97.8,
-          r: 0.9,
+      if (cfg.eyes === 'happy') {
+        eyeG.appendChild(svgEl('path', {
+          d: `M${ex - 9} 2 Q${ex} -10 ${ex + 9} 2`,
+          fill: 'none', stroke: INK, 'stroke-width': 4.4, 'stroke-linecap': 'round'
+        }));
+      } else if (cfg.eyes === 'star') {
+        eyeG.appendChild(svgEl('circle', {
+          cx: ex, cy: 0, r: 10.5, fill: '#0b0818', stroke: INK, 'stroke-width': 2.6
+        }));
+        eyeG.appendChild(svgEl('path', {
+          d: `M${ex} -7 L${ex + 2} -2 L${ex + 7} 0 L${ex + 2} 2 L${ex} 7 L${ex - 2} 2 L${ex - 7} 0 L${ex - 2} -2 Z`,
           fill: '#ffffff'
-        })
-      );
-      // Upper lash contour
-      eyeG.appendChild(
-        svgEl('path', {
-          d: `M${ex - 8} 98.5 Q${ex} 93.8 ${ex + 8} 98.5`,
-          fill: 'none',
-          stroke: '#160d1c',
-          'stroke-width': 1.7,
-          'stroke-linecap': 'round'
-        })
-      );
-      // Animated eyelid for natural blinking
-      eyeG.appendChild(
-        svgEl('ellipse', {
-          cx: ex,
-          cy: 98.5,
-          rx: 8.5,
-          ry: 5.5,
-          fill: spec.skinTop,
-          class: 'char-eyelid'
-        })
-      );
+        }));
+        eyeG.appendChild(svgEl('circle', {
+          cx: ex, cy: 0, r: 11, fill: col.mid, class: 'char-eyelid'
+        }));
+      } else if (cfg.eyes === 'focused') {
+        eyeG.appendChild(svgEl('circle', {
+          cx: ex, cy: 1, r: 9.5, fill: '#ffffff', stroke: INK, 'stroke-width': 2.8
+        }));
+        eyeG.appendChild(svgEl('circle', { cx: ex, cy: 1.5, r: 4.5, fill: '#0b0818' }));
+        eyeG.appendChild(svgEl('circle', { cx: ex - 1.5, cy: -0.5, r: 1.8, fill: '#ffffff' }));
+        eyeG.appendChild(svgEl('path', {
+          d: ex < 0 ? `M${ex - 11} -9 L${ex + 9} -5` : `M${ex - 9} -5 L${ex + 11} -9`,
+          fill: 'none', stroke: INK, 'stroke-width': 4, 'stroke-linecap': 'round'
+        }));
+        eyeG.appendChild(svgEl('ellipse', {
+          cx: ex, cy: 1, rx: 11, ry: 10, fill: col.mid, class: 'char-eyelid'
+        }));
+      } else {
+        // classic expressive eyes
+        eyeG.appendChild(svgEl('ellipse', {
+          cx: ex, cy: 0, rx: 9, ry: 11,
+          fill: '#ffffff', stroke: INK, 'stroke-width': 2.8
+        }));
+        eyeG.appendChild(svgEl('circle', { cx: ex, cy: 1, r: 4.8, fill: '#0b0818' }));
+        eyeG.appendChild(svgEl('circle', { cx: ex - 2, cy: -2.2, r: 2.2, fill: '#ffffff' }));
+        eyeG.appendChild(svgEl('ellipse', {
+          cx: ex, cy: 0, rx: 10.5, ry: 11.5, fill: col.mid, class: 'char-eyelid'
+        }));
+      }
       g.appendChild(eyeG);
     });
 
-    // Sculpted nose shadow & bridge
-    g.appendChild(
-      svgEl('path', {
-        d: 'M109 98 L107.5 113 Q110 116 113.5 113',
-        fill: 'none',
-        stroke: spec.skinShadow,
-        'stroke-width': 1.8,
-        'stroke-linecap': 'round',
-        opacity: 0.85
-      })
-    );
+    return g;
+  }
 
-    // Optional futuristic slim glasses
-    if (spec.glasses) {
-      const gl = svgEl('g', { class: 'char-glasses' });
-      gl.appendChild(
-        svgEl('rect', {
-          x: 80,
-          y: 92,
-          width: 25,
-          height: 14,
-          rx: 3,
-          fill: 'rgba(46, 230, 214, 0.12)',
-          stroke: '#2EE6D6',
-          'stroke-width': 1.5
-        })
-      );
-      gl.appendChild(
-        svgEl('rect', {
-          x: 115,
-          y: 92,
-          width: 25,
-          height: 14,
-          rx: 3,
-          fill: 'rgba(46, 230, 214, 0.12)',
-          stroke: '#2EE6D6',
-          'stroke-width': 1.5
-        })
-      );
-      gl.appendChild(
-        svgEl('line', {
-          x1: 105,
-          y1: 98,
-          x2: 115,
-          y2: 98,
-          stroke: '#2EE6D6',
-          'stroke-width': 1.5
-        })
-      );
-      g.appendChild(gl);
+  function buildMouths(cfg, faceY) {
+    const g = svgEl('g', {
+      class: 'geo-mouth-wrap',
+      transform: `translate(0, ${faceY + 14})`
+    });
+
+    // Cheek blush accents
+    g.appendChild(svgEl('ellipse', { cx: -28, cy: -3, rx: 6, ry: 3.2, fill: '#ffffff', opacity: 0.34 }));
+    g.appendChild(svgEl('ellipse', { cx: 28, cy: -3, rx: 6, ry: 3.2, fill: '#ffffff', opacity: 0.34 }));
+
+    // Chosen idle mouth
+    const mIdle = svgEl('g', { class: 'char-mouth char-mouth-idle' });
+    if (cfg.mouth === 'grin') {
+      mIdle.appendChild(svgEl('path', {
+        d: 'M-15 -3 Q0 14 15 -3 Z',
+        fill: '#ffffff', stroke: INK, 'stroke-width': 3, 'stroke-linejoin': 'round'
+      }));
+    } else if (cfg.mouth === 'cool') {
+      mIdle.appendChild(svgEl('path', {
+        d: 'M-12 2 Q0 0 13 -3',
+        fill: 'none', stroke: INK, 'stroke-width': 3.6, 'stroke-linecap': 'round'
+      }));
+    } else if (cfg.mouth === 'cat') {
+      mIdle.appendChild(svgEl('path', {
+        d: 'M-13 0 Q-6 7 0 0 Q6 7 13 0',
+        fill: 'none', stroke: INK, 'stroke-width': 3.4, 'stroke-linecap': 'round', 'stroke-linejoin': 'round'
+      }));
+    } else if (cfg.mouth === 'surprised') {
+      mIdle.appendChild(svgEl('ellipse', {
+        cx: 0, cy: 2, rx: 6.5, ry: 8,
+        fill: '#1f0b2e', stroke: INK, 'stroke-width': 3
+      }));
+    } else {
+      mIdle.appendChild(svgEl('path', {
+        d: 'M-12 -1 Q0 9 12 -1',
+        fill: 'none', stroke: INK, 'stroke-width': 3.6, 'stroke-linecap': 'round'
+      }));
     }
+    g.appendChild(mIdle);
 
-    // Mouth states: idle, happy, alert, talking
-    const mouthIdle = svgEl('g', { class: 'char-mouth char-mouth-idle' });
-    mouthIdle.appendChild(
-      svgEl('path', {
-        d: 'M100 125 Q110 127.5 120 125',
-        fill: 'none',
-        stroke: '#7e433c',
-        'stroke-width': 2.2,
-        'stroke-linecap': 'round'
-      })
-    );
-    mouthIdle.appendChild(
-      svgEl('path', {
-        d: 'M105 129 Q110 131 115 129',
-        fill: 'none',
-        stroke: spec.skinShadow,
-        'stroke-width': 1.2,
-        opacity: 0.65
-      })
-    );
-    g.appendChild(mouthIdle);
+    // Celebration happy mouth (used on podium / ACCESO CONCEDIDO)
+    const mHappy = svgEl('g', { class: 'char-mouth char-mouth-happy' });
+    mHappy.appendChild(svgEl('path', {
+      d: 'M-16 -4 Q0 15 16 -4 Z',
+      fill: '#ffffff', stroke: INK, 'stroke-width': 3, 'stroke-linejoin': 'round'
+    }));
+    g.appendChild(mHappy);
 
-    const mouthHappy = svgEl('g', { class: 'char-mouth char-mouth-happy' });
-    mouthHappy.appendChild(
-      svgEl('path', {
-        d: 'M98 123 Q110 132 122 123',
-        fill: 'none',
-        stroke: '#7e433c',
-        'stroke-width': 2.4,
-        'stroke-linecap': 'round'
-      })
-    );
-    mouthHappy.appendChild(
-      svgEl('path', {
-        d: 'M101 124.5 Q110 129.5 119 124.5 Q110 126 101 124.5 Z',
-        fill: '#f7f4f9',
-        opacity: 0.9
-      })
-    );
-    g.appendChild(mouthHappy);
+    // Alert frown mouth (used on ACCESO DENEGADO)
+    const mAlert = svgEl('g', { class: 'char-mouth char-mouth-alert' });
+    mAlert.appendChild(svgEl('path', {
+      d: 'M-12 5 Q0 -5 12 5',
+      fill: 'none', stroke: INK, 'stroke-width': 3.6, 'stroke-linecap': 'round'
+    }));
+    g.appendChild(mAlert);
 
-    const mouthAlert = svgEl('g', { class: 'char-mouth char-mouth-alert' });
-    mouthAlert.appendChild(
-      svgEl('path', {
-        d: 'M101 127 Q110 123.5 119 127',
-        fill: 'none',
-        stroke: '#7e433c',
-        'stroke-width': 2.3,
-        'stroke-linecap': 'round'
-      })
-    );
-    g.appendChild(mouthAlert);
-
-    const mouthTalk = svgEl('g', { class: 'char-mouth char-mouth-talk' });
-    mouthTalk.appendChild(
-      svgEl('ellipse', {
-        cx: 110,
-        cy: 126.5,
-        rx: 7.5,
-        ry: 4.2,
-        fill: '#4c1e24',
-        stroke: '#944f48',
-        'stroke-width': 1.6,
-        class: 'char-mouth-talk-aperture'
-      })
-    );
-    g.appendChild(mouthTalk);
-
-    // Front hair layer sits cleanly atop forehead
-    g.appendChild(buildFrontHair(spec, defsIds));
-
-    // Optional futuristic earpiece or call headset
-    if (spec.earpiece) {
-      const earColor = spec.earpiece === 'cyan' ? '#2EE6D6' : '#cbd5e1';
-      g.appendChild(
-        svgEl('rect', {
-          x: 110 + jw - 1,
-          y: 100,
-          width: 7,
-          height: 12,
-          rx: 3,
-          fill: '#1e293b',
-          stroke: earColor,
-          'stroke-width': 1.3
-        })
-      );
-      g.appendChild(
-        svgEl('circle', {
-          cx: 110 + jw + 2.5,
-          cy: 106,
-          r: 1.8,
-          fill: earColor
-        })
-      );
-    }
-
-    if (spec.headset) {
-      g.appendChild(
-        svgEl('path', {
-          d: `M${110 + jw + 5} 84 C${110 + jw + 8} 60, 90 50, 72 68`,
-          fill: 'none',
-          stroke: '#64748b',
-          'stroke-width': 2.2
-        })
-      );
-      g.appendChild(
-        svgEl('rect', {
-          x: 110 + jw,
-          y: 96,
-          width: 9,
-          height: 18,
-          rx: 4,
-          fill: '#1e293b',
-          stroke: '#2EE6D6',
-          'stroke-width': 1.5
-        })
-      );
-      g.appendChild(
-        svgEl('path', {
-          d: `M${110 + jw + 3} 112 Q${110 + jw - 8} 127 120 127`,
-          fill: 'none',
-          stroke: '#94a3b8',
-          'stroke-width': 1.8,
-          'stroke-linecap': 'round'
-        })
-      );
-    }
+    // Voice-call speaking mouth
+    const mTalk = svgEl('g', { class: 'char-mouth char-mouth-talk' });
+    mTalk.appendChild(svgEl('ellipse', {
+      cx: 0, cy: 2, rx: 8.5, ry: 5.5,
+      fill: '#2c0b29', stroke: INK, 'stroke-width': 2.8,
+      class: 'char-mouth-talk-aperture'
+    }));
+    g.appendChild(mTalk);
 
     return g;
   }
 
-  function createPortrait(characterId, options = {}) {
-    const spec = ALL_BY_ID.get(characterId) || AGENTS[0];
-    const size = options.size || 'md';
-    const expression = options.expression || 'idle';
-    const speaking = Boolean(options.speaking);
+  function buildCallerHeadset(col) {
+    const g = svgEl('g', { class: 'geo-caller-headset' });
+    g.appendChild(svgEl('path', {
+      d: 'M-58 4 C-60 -62, 60 -62, 58 4',
+      fill: 'none', stroke: INK, 'stroke-width': 7.5, 'stroke-linecap': 'round'
+    }));
+    g.appendChild(svgEl('path', {
+      d: 'M-58 4 C-60 -62, 60 -62, 58 4',
+      fill: 'none', stroke: col.rim, 'stroke-width': 3, 'stroke-linecap': 'round'
+    }));
+    g.appendChild(svgEl('rect', {
+      x: 50, y: -8, width: 12, height: 24, rx: 5,
+      fill: col.mid, stroke: INK, 'stroke-width': 2.8
+    }));
+    g.appendChild(svgEl('path', {
+      d: 'M55 14 Q42 28 16 24',
+      fill: 'none', stroke: INK, 'stroke-width': 3.2, 'stroke-linecap': 'round'
+    }));
+    return g;
+  }
 
+  function buildSvgCharacter(cfg, col, options) {
+    const isPodium = options.view === 'podium';
+    const isSparkling = isPodium || Boolean(options.sparklePreview);
+    const sizeBox = isPodium ? 260 : 220;
+    const center = sizeBox / 2;
     const uid = ++instanceCounter;
-    const defsIds = {
-      bgGrad: `char-bg-${uid}`,
-      rimMagenta: `char-rim-m-${uid}`,
-      rimCyan: `char-rim-c-${uid}`,
-      skinGrad: `char-skin-${uid}`,
-      hairGrad: `char-hair-${uid}`,
-      clipCircle: `char-clip-${uid}`
-    };
-
-    const wrap = document.createElement('div');
-    wrap.className = `char-portrait size-${size} expr-${expression}${speaking ? ' is-speaking' : ''}`;
-    wrap.setAttribute('data-character-id', spec.id);
-    wrap.setAttribute('aria-label', `${spec.name}, ${spec.role}`);
 
     const svg = svgEl('svg', {
-      viewBox: '0 0 220 220',
-      class: 'char-svg',
+      viewBox: `0 0 ${sizeBox} ${sizeBox}`,
+      class: `char-svg${isPodium ? ' podium-hero-svg' : ''}`,
       role: 'img',
       'aria-hidden': 'true'
     });
+    createDefs(svg, uid, col, isPodium);
 
-    const defs = svgEl('defs');
+    const root = isPodium ? svgEl('g') : svgEl('g', { 'clip-path': `url(#clip-${uid})` });
+    if (!isPodium) {
+      root.appendChild(svgEl('rect', { x: 0, y: 0, width: 220, height: 220, fill: `url(#bg-${uid})` }));
+    }
 
-    const bgGrad = svgEl('radialGradient', { id: defsIds.bgGrad, cx: '50%', cy: '42%', r: '65%' });
-    bgGrad.appendChild(svgEl('stop', { offset: '0%', 'stop-color': '#260a47' }));
-    bgGrad.appendChild(svgEl('stop', { offset: '100%', 'stop-color': '#0b0217' }));
-    defs.appendChild(bgGrad);
+    // Center stage
+    const stage = svgEl('g', { transform: `translate(${center}, ${center})` });
 
-    const rimM = svgEl('radialGradient', { id: defsIds.rimMagenta, cx: '14%', cy: '38%', r: '55%' });
-    rimM.appendChild(svgEl('stop', { offset: '0%', 'stop-color': spec.rimLeft, 'stop-opacity': '0.42' }));
-    rimM.appendChild(svgEl('stop', { offset: '100%', 'stop-color': spec.rimLeft, 'stop-opacity': '0' }));
-    defs.appendChild(rimM);
+    // Background glow aura
+    stage.appendChild(svgEl('circle', {
+      cx: 0, cy: 0, r: isPodium ? 105 : 86, fill: `url(#glow-${uid})`
+    }));
 
-    const rimC = svgEl('radialGradient', { id: defsIds.rimCyan, cx: '86%', cy: '42%', r: '55%' });
-    rimC.appendChild(svgEl('stop', { offset: '0%', 'stop-color': spec.rimRight, 'stop-opacity': '0.42' }));
-    rimC.appendChild(svgEl('stop', { offset: '100%', 'stop-color': spec.rimRight, 'stop-opacity': '0' }));
-    defs.appendChild(rimC);
+    // Destello layer behind & around character
+    stage.appendChild(buildDestello(cfg, col, isSparkling));
 
-    const skinGrad = svgEl('linearGradient', { id: defsIds.skinGrad, x1: '20%', y1: '10%', x2: '80%', y2: '95%' });
-    skinGrad.appendChild(svgEl('stop', { offset: '0%', 'stop-color': spec.skinTop }));
-    skinGrad.appendChild(svgEl('stop', { offset: '100%', 'stop-color': spec.skinShadow }));
-    defs.appendChild(skinGrad);
+    // Character body + face + hair group
+    const charGroup = svgEl('g', {
+      class: `char-head-group${isPodium ? ' geo-podium-bounce' : ''}`
+    });
+    const metrics = SHAPE_METRICS[cfg.shape] || SHAPE_METRICS.circle;
 
-    const hairGrad = svgEl('linearGradient', { id: defsIds.hairGrad, x1: '0%', y1: '0%', x2: '100%', y2: '100%' });
-    hairGrad.appendChild(svgEl('stop', { offset: '0%', 'stop-color': spec.hairHi }));
-    hairGrad.appendChild(svgEl('stop', { offset: '55%', 'stop-color': spec.hairColor }));
-    hairGrad.appendChild(svgEl('stop', { offset: '100%', 'stop-color': '#0b0712' }));
-    defs.appendChild(hairGrad);
+    charGroup.appendChild(buildGeometricBody(cfg, col, uid));
+    charGroup.appendChild(buildHair(cfg, col));
+    charGroup.appendChild(buildEyes(cfg, col, metrics.faceY));
+    charGroup.appendChild(buildMouths(cfg, metrics.faceY));
 
-    const clip = svgEl('clipPath', { id: defsIds.clipCircle });
-    clip.appendChild(svgEl('rect', { x: 4, y: 4, width: 212, height: 212, rx: 18 }));
-    defs.appendChild(clip);
+    if (options.hasHeadset) {
+      charGroup.appendChild(buildCallerHeadset(col));
+    }
 
-    svg.appendChild(defs);
+    stage.appendChild(charGroup);
+    root.appendChild(stage);
+    svg.appendChild(root);
+    return svg;
+  }
 
-    const scene = svgEl('g', { 'clip-path': `url(#${defsIds.clipCircle})` });
-    scene.appendChild(svgEl('rect', { x: 0, y: 0, width: 220, height: 220, fill: `url(#${defsIds.bgGrad})` }));
-    scene.appendChild(svgEl('rect', { x: 0, y: 0, width: 220, height: 220, fill: `url(#${defsIds.rimMagenta})` }));
-    scene.appendChild(svgEl('rect', { x: 0, y: 0, width: 220, height: 220, fill: `url(#${defsIds.rimCyan})` }));
+  function createAvatar(avatarInput, options = {}) {
+    const callerMeta = typeof avatarInput === 'string' ? CALLERS[avatarInput] : null;
+    const cfg = normalizeAvatar(avatarInput);
+    const view = options.view === 'podium' ? 'podium' : 'normal';
+    const size = options.size || (view === 'podium' ? 'podium' : 'md');
+    const expression = options.expression || (view === 'podium' ? 'happy' : 'idle');
+    const speaking = Boolean(options.speaking);
+    const sparklePreview = Boolean(options.sparklePreview);
+    const col = findOption('color', cfg.color);
 
-    // Subtle cyber HUD backdrop horizon ring
-    scene.appendChild(
-      svgEl('circle', {
-        cx: 110,
-        cy: 102,
-        r: 72,
-        fill: 'none',
-        stroke: spec.accent,
-        'stroke-width': 0.9,
-        'stroke-dasharray': '6 6',
-        opacity: 0.35
+    const wrap = document.createElement('div');
+    wrap.className = `char-portrait view-${view} size-${size} expr-${expression}${speaking ? ' is-speaking' : ''}${sparklePreview ? ' sparkle-preview' : ''}`;
+    if (typeof avatarInput === 'string') {
+      wrap.setAttribute('data-character-id', avatarInput);
+    }
+
+    wrap.appendChild(
+      buildSvgCharacter(cfg, col, {
+        view,
+        sparklePreview,
+        hasHeadset: Boolean(callerMeta && callerMeta.hasHeadset)
       })
     );
-
-    scene.appendChild(buildBackHair(spec, defsIds));
-    scene.appendChild(buildTorso(spec, defsIds));
-    scene.appendChild(buildFace(spec, defsIds));
-
-    svg.appendChild(scene);
-    wrap.appendChild(svg);
     return wrap;
   }
 
-  function getAgentMeta(id) {
-    return AGENTS.find((a) => a.id === id) || AGENTS[0];
+  function getAgentMeta(avatarInput) {
+    if (typeof avatarInput === 'string') {
+      const preset = PRESETS.find((p) => p.id === avatarInput);
+      if (preset) return preset;
+    }
+    const cfg = normalizeAvatar(avatarInput);
+    const shapeLabel = findOption('shape', cfg.shape).label;
+    const sparkleLabel = findOption('sparkle', cfg.sparkle).label;
+    return {
+      name: 'Agente',
+      role: `${shapeLabel} · ${sparkleLabel}`
+    };
   }
 
   global.CyberCharacters = {
-    AGENTS,
+    SCHEMA,
+    PRESETS,
+    AGENTS: PRESETS,
+    AGENT_IDS: PRESETS.map((p) => p.id),
     CALLERS,
-    AGENT_IDS: AGENTS.map((a) => a.id),
+    normalizeAvatar,
+    randomAvatar,
     getAgentMeta,
-    createPortrait
+    createAvatar,
+    createPortrait: createAvatar
   };
 })(window);

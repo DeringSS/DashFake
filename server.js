@@ -12,7 +12,80 @@ const { Server } = require('socket.io');
 const { QUESTIONS } = require('./questions');
 
 const DEFAULT_PORT = Number(process.env.PORT) || 3000;
-const ALLOWED_AVATARS = ['agent-1', 'agent-2', 'agent-3', 'agent-4', 'agent-5', 'agent-6'];
+const AVATAR_OPTIONS = {
+  shape: ['circle', 'square', 'triangle', 'diamond'],
+  color: ['magenta', 'cyan', 'violet', 'emerald', 'amber', 'cobalt'],
+  eyes: ['classic', 'cyber', 'happy', 'focused', 'star'],
+  hair: ['none', 'spiky', 'tuft', 'mohawk', 'bangs', 'bun'],
+  mouth: ['smile', 'grin', 'cool', 'cat', 'surprised'],
+  sparkle: ['starburst', 'halo', 'lightning', 'nova', 'prism']
+};
+
+const LEGACY_AVATAR_PRESETS = {
+  'agent-1': {
+    shape: 'circle',
+    color: 'cyan',
+    eyes: 'classic',
+    hair: 'spiky',
+    mouth: 'smile',
+    sparkle: 'starburst'
+  },
+  'agent-2': {
+    shape: 'triangle',
+    color: 'magenta',
+    eyes: 'star',
+    hair: 'bangs',
+    mouth: 'grin',
+    sparkle: 'nova'
+  },
+  'agent-3': {
+    shape: 'square',
+    color: 'cobalt',
+    eyes: 'cyber',
+    hair: 'mohawk',
+    mouth: 'cool',
+    sparkle: 'lightning'
+  },
+  'agent-4': {
+    shape: 'diamond',
+    color: 'violet',
+    eyes: 'focused',
+    hair: 'tuft',
+    mouth: 'smile',
+    sparkle: 'prism'
+  },
+  'agent-5': {
+    shape: 'circle',
+    color: 'amber',
+    eyes: 'happy',
+    hair: 'bun',
+    mouth: 'cat',
+    sparkle: 'halo'
+  },
+  'agent-6': {
+    shape: 'square',
+    color: 'emerald',
+    eyes: 'classic',
+    hair: 'spiky',
+    mouth: 'surprised',
+    sparkle: 'starburst'
+  }
+};
+
+function sanitizeAvatar(raw) {
+  const defaults = LEGACY_AVATAR_PRESETS['agent-1'];
+  if (typeof raw === 'string' && LEGACY_AVATAR_PRESETS[raw]) {
+    return { ...LEGACY_AVATAR_PRESETS[raw] };
+  }
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) {
+    return { ...defaults };
+  }
+  const clean = {};
+  for (const [key, allowed] of Object.entries(AVATAR_OPTIONS)) {
+    clean[key] = typeof raw[key] === 'string' && allowed.includes(raw[key]) ? raw[key] : defaults[key];
+  }
+  return clean;
+}
 
 function generateRoomCode(existingRooms) {
   if (!existingRooms.has('DEEP26')) {
@@ -513,7 +586,7 @@ function createApp(options = {}) {
 
       const rawName = typeof payload.name === 'string' ? payload.name.trim().replace(/\s+/g, ' ') : '';
       const requestedPlayerId = typeof payload.playerId === 'string' ? payload.playerId.trim() : '';
-      const avatar = ALLOWED_AVATARS.includes(payload.avatar) ? payload.avatar : 'agent-1';
+      const avatar = sanitizeAvatar(payload.avatar);
 
       let player = requestedPlayerId ? room.players.get(requestedPlayerId) : null;
 
@@ -529,8 +602,8 @@ function createApp(options = {}) {
             player.name = rawName;
           }
         }
-        if (ALLOWED_AVATARS.includes(payload.avatar)) {
-          player.avatar = payload.avatar;
+        if (payload.avatar !== undefined && payload.avatar !== null) {
+          player.avatar = sanitizeAvatar(payload.avatar);
         }
         player.connected = true;
         player.socketId = socket.id;

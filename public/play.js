@@ -2,7 +2,6 @@
   'use strict';
 
   const socket = io();
-  const VALID_AVATARS = window.CyberCharacters.AGENT_IDS;
   const RING_CIRCUMFERENCE = 163.36;
 
   const PLAYER_ID_KEY = 'kahoot_deepfake_player_id';
@@ -27,7 +26,11 @@
 
   const joinRoomSubtitle = document.getElementById('join-room-subtitle');
   const joinForm = document.getElementById('join-form');
-  const avatarPicker = document.getElementById('avatar-picker');
+  const avatarPreviewStage = document.getElementById('avatar-preview-stage');
+  const avatarRandomBtn = document.getElementById('avatar-random-btn');
+  const builderQuickRow = document.getElementById('builder-quick-row');
+  const builderTabs = document.getElementById('builder-tabs');
+  const builderPanel = document.getElementById('builder-panel');
   const playerNameInput = document.getElementById('player-name-input');
   const joinError = document.getElementById('join-error');
 
@@ -61,14 +64,34 @@
   const pResultExplanation = document.getElementById('p-result-explanation');
   const pResultSignals = document.getElementById('p-result-signals');
 
+  const pPodiumFullbody = document.getElementById('p-podium-fullbody');
   const pPodiumMedal = document.getElementById('p-podium-medal');
   const pPodiumHeadline = document.getElementById('p-podium-headline');
   const pPodiumStats = document.getElementById('p-podium-stats');
   const pPodiumTop3 = document.getElementById('p-podium-top3');
 
-  const savedAvatar = sessionStorage.getItem(PLAYER_AVATAR_KEY);
-  let selectedAvatar = VALID_AVATARS.includes(savedAvatar) ? savedAvatar : VALID_AVATARS[0];
-  let currentPlayerAvatar = selectedAvatar;
+  const BUILDER_TABS = [
+    { id: 'shape', label: 'Figura' },
+    { id: 'face', label: 'Rostro' },
+    { id: 'hair', label: 'Pelo' },
+    { id: 'sparkle', label: 'Destello' }
+  ];
+
+  function loadSavedAvatar() {
+    const raw = sessionStorage.getItem(PLAYER_AVATAR_KEY);
+    if (!raw) return window.CyberCharacters.normalizeAvatar('agent-1');
+    try {
+      const parsed = JSON.parse(raw);
+      return window.CyberCharacters.normalizeAvatar(parsed);
+    } catch (_err) {
+      return window.CyberCharacters.normalizeAvatar(raw);
+    }
+  }
+
+  let selectedAvatar = loadSavedAvatar();
+  let currentPlayerAvatar = { ...selectedAvatar };
+  let activeBuilderTab = 'shape';
+  let sparklePreview = false;
   let hasJoined = false;
   let activeQuestionIndex = -1;
   let countdownInterval = null;
@@ -84,35 +107,170 @@
     playerLockedIcon.appendChild(window.CyberIcons.icon('lock', 'svg-xl'));
   }
 
-  function renderAvatarPicker() {
-    avatarPicker.innerHTML = '';
-    window.CyberCharacters.AGENTS.forEach((agent) => {
+  function persistSelectedAvatar() {
+    sessionStorage.setItem(PLAYER_AVATAR_KEY, JSON.stringify(selectedAvatar));
+  }
+
+  function renderAvatarPreview() {
+    avatarPreviewStage.innerHTML = '';
+    avatarPreviewStage.appendChild(
+      window.CyberCharacters.createAvatar(selectedAvatar, {
+        view: 'normal',
+        size: 'preview',
+        expression: 'idle',
+        sparklePreview
+      })
+    );
+  }
+
+  function createPillGroup(title, groupKey, items, onPickExtra) {
+    const block = document.createElement('div');
+    block.className = 'builder-group';
+    const label = document.createElement('div');
+    label.className = 'builder-group-label';
+    label.textContent = title;
+    block.appendChild(label);
+
+    const grid = document.createElement('div');
+    grid.className = 'opt-pill-grid';
+    items.forEach((item) => {
       const btn = document.createElement('button');
       btn.type = 'button';
-      btn.className = `avatar-opt${agent.id === selectedAvatar ? ' active' : ''}`;
-      btn.setAttribute('data-agent-id', agent.id);
-      btn.setAttribute('aria-pressed', agent.id === selectedAvatar ? 'true' : 'false');
-
-      btn.appendChild(window.CyberCharacters.createPortrait(agent.id, { size: 'sm' }));
-
-      const meta = document.createElement('div');
-      meta.className = 'avatar-opt-meta';
-      const nameEl = document.createElement('span');
-      nameEl.className = 'avatar-opt-name';
-      nameEl.textContent = agent.name;
-      const roleEl = document.createElement('span');
-      roleEl.className = 'avatar-opt-role';
-      roleEl.textContent = agent.role;
-      meta.appendChild(nameEl);
-      meta.appendChild(roleEl);
-      btn.appendChild(meta);
-
+      btn.className = `opt-pill${selectedAvatar[groupKey] === item.id ? ' active' : ''}`;
+      btn.setAttribute('data-group', groupKey);
+      btn.setAttribute('data-value', item.id);
+      btn.textContent = item.label;
       btn.addEventListener('click', () => {
-        selectedAvatar = agent.id;
-        renderAvatarPicker();
+        selectedAvatar[groupKey] = item.id;
+        persistSelectedAvatar();
+        if (onPickExtra) onPickExtra();
+        renderAvatarPreview();
+        renderBuilderPanel();
       });
-      avatarPicker.appendChild(btn);
+      grid.appendChild(btn);
     });
+    block.appendChild(grid);
+    return block;
+  }
+
+  function createSwatchGroup(title, groupKey, items, colorResolver) {
+    const block = document.createElement('div');
+    block.className = 'builder-group';
+    const label = document.createElement('div');
+    label.className = 'builder-group-label';
+    label.textContent = title;
+    block.appendChild(label);
+
+    const row = document.createElement('div');
+    row.className = 'color-swatch-row';
+    items.forEach((item) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = `color-swatch${selectedAvatar[groupKey] === item.id ? ' active' : ''}`;
+      btn.setAttribute('data-group', groupKey);
+      btn.setAttribute('data-value', item.id);
+      btn.title = item.label;
+      btn.setAttribute('aria-label', item.label);
+      btn.style.background = colorResolver(item);
+      btn.addEventListener('click', () => {
+        selectedAvatar[groupKey] = item.id;
+        persistSelectedAvatar();
+        renderAvatarPreview();
+        renderBuilderPanel();
+      });
+      row.appendChild(btn);
+    });
+    block.appendChild(row);
+    return block;
+  }
+
+  function renderQuickPresets() {
+    builderQuickRow.innerHTML = '';
+    const title = document.createElement('span');
+    title.className = 'quick-label';
+    title.textContent = 'Estilos:';
+    builderQuickRow.appendChild(title);
+
+    window.CyberCharacters.PRESETS.forEach((preset) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'preset-chip';
+      btn.setAttribute('data-preset-id', preset.id);
+      btn.textContent = preset.name;
+      btn.addEventListener('click', () => {
+        selectedAvatar = { ...preset.config };
+        persistSelectedAvatar();
+        renderAvatarPreview();
+        renderBuilderPanel();
+      });
+      builderQuickRow.appendChild(btn);
+    });
+  }
+
+  function renderBuilderTabs() {
+    builderTabs.innerHTML = '';
+    BUILDER_TABS.forEach((tab) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.role = 'tab';
+      btn.className = `builder-tab${tab.id === activeBuilderTab ? ' active' : ''}`;
+      btn.setAttribute('data-tab', tab.id);
+      btn.setAttribute('aria-selected', tab.id === activeBuilderTab ? 'true' : 'false');
+      btn.textContent = tab.label;
+      btn.addEventListener('click', () => {
+        activeBuilderTab = tab.id;
+        if (tab.id === 'sparkle') {
+          sparklePreview = true;
+          renderAvatarPreview();
+        }
+        renderBuilderTabs();
+        renderBuilderPanel();
+      });
+      builderTabs.appendChild(btn);
+    });
+  }
+
+  function renderBuilderPanel() {
+    const schema = window.CyberCharacters.SCHEMA;
+    builderPanel.innerHTML = '';
+
+    if (activeBuilderTab === 'shape') {
+      builderPanel.appendChild(createPillGroup('Figura geométrica', 'shape', schema.shape));
+      builderPanel.appendChild(
+        createSwatchGroup('Color neón', 'color', schema.color, (c) => c.mid)
+      );
+    } else if (activeBuilderTab === 'face') {
+      builderPanel.appendChild(createPillGroup('Ojos', 'eyes', schema.eyes));
+      builderPanel.appendChild(createPillGroup('Boca', 'mouth', schema.mouth));
+    } else if (activeBuilderTab === 'hair') {
+      builderPanel.appendChild(createPillGroup('Estilo de pelo', 'hair', schema.hair));
+    } else {
+      builderPanel.appendChild(
+        createPillGroup('Destello animado en podio', 'sparkle', schema.sparkle, () => {
+          sparklePreview = true;
+        })
+      );
+      const previewToggle = document.createElement('button');
+      previewToggle.type = 'button';
+      previewToggle.id = 'sparkle-test-btn';
+      previewToggle.className = `btn btn-ghost${sparklePreview ? ' active-toggle' : ''}`;
+      previewToggle.textContent = sparklePreview
+        ? 'Ocultar animación de destello'
+        : 'Probar destello de podio';
+      previewToggle.addEventListener('click', () => {
+        sparklePreview = !sparklePreview;
+        renderAvatarPreview();
+        renderBuilderPanel();
+      });
+      builderPanel.appendChild(previewToggle);
+    }
+  }
+
+  function initAvatarBuilder() {
+    renderAvatarPreview();
+    renderQuickPresets();
+    renderBuilderTabs();
+    renderBuilderPanel();
   }
 
   function showView(name) {
@@ -340,7 +498,8 @@
     }
 
     pResultAvatar.appendChild(
-      window.CyberCharacters.createPortrait(currentPlayerAvatar, {
+      window.CyberCharacters.createAvatar(currentPlayerAvatar, {
+        view: 'normal',
         size: 'md',
         expression: charExpression
       })
@@ -359,25 +518,38 @@
 
     const me = payload.me;
     pPodiumMedal.innerHTML = '';
+    if (pPodiumFullbody) pPodiumFullbody.innerHTML = '';
+
+    const rankNum = me ? me.rank : 0;
+    if (pPodiumFullbody) {
+      pPodiumFullbody.appendChild(
+        window.CyberCharacters.createAvatar(me ? me.avatar : currentPlayerAvatar, {
+          view: 'podium',
+          size: 'podium-player',
+          place: rankNum,
+          expression: 'happy'
+        })
+      );
+    }
 
     if (me) {
       playerScorePill.textContent = `${me.score} pts`;
       if (me.rank === 1) {
-        pPodiumMedal.appendChild(window.CyberIcons.icon('medal1', 'svg-hero gold'));
+        pPodiumMedal.appendChild(window.CyberIcons.icon('medal1', 'svg-lg gold'));
         pPodiumHeadline.textContent = '1.er LUGAR · NIVEL ÉLITE';
       } else if (me.rank === 2) {
-        pPodiumMedal.appendChild(window.CyberIcons.icon('medal2', 'svg-hero silver'));
+        pPodiumMedal.appendChild(window.CyberIcons.icon('medal2', 'svg-lg silver'));
         pPodiumHeadline.textContent = '2.º LUGAR · ANALISTA SENIOR';
       } else if (me.rank === 3) {
-        pPodiumMedal.appendChild(window.CyberIcons.icon('medal3', 'svg-hero bronze'));
+        pPodiumMedal.appendChild(window.CyberIcons.icon('medal3', 'svg-lg bronze'));
         pPodiumHeadline.textContent = '3.er LUGAR · PODIO DE SEGURIDAD';
       } else {
-        pPodiumMedal.appendChild(window.CyberIcons.icon('shieldCheck', 'svg-hero'));
+        pPodiumMedal.appendChild(window.CyberIcons.icon('shieldCheck', 'svg-lg'));
         pPodiumHeadline.textContent = `PUESTO FINAL #${me.rank}`;
       }
       pPodiumStats.textContent = `Puntaje: ${me.score} pts · Amenazas neutralizadas: ${me.correctCount} / ${payload.totalQuestions || 10}`;
     } else {
-      pPodiumMedal.appendChild(window.CyberIcons.icon('trophy', 'svg-hero gold'));
+      pPodiumMedal.appendChild(window.CyberIcons.icon('trophy', 'svg-lg gold'));
       pPodiumHeadline.textContent = 'REPORTE FINAL COMPLETADO';
       pPodiumStats.textContent = '';
     }
@@ -397,7 +569,10 @@
         left.appendChild(rk);
       }
       left.appendChild(
-        window.CyberCharacters.createPortrait(entry.avatar || 'agent-1', { size: 'xs' })
+        window.CyberCharacters.createAvatar(entry.avatar || 'agent-1', {
+          view: 'normal',
+          size: 'xs'
+        })
       );
       const nameEl = document.createElement('span');
       nameEl.textContent = entry.name;
@@ -420,6 +595,15 @@
       window.CyberIcons.icon(isMuted ? 'volumeOff' : 'volumeOn', 'svg-sm')
     );
   });
+
+  if (avatarRandomBtn) {
+    avatarRandomBtn.addEventListener('click', () => {
+      selectedAvatar = window.CyberCharacters.randomAvatar();
+      persistSelectedAvatar();
+      renderAvatarPreview();
+      renderBuilderPanel();
+    });
+  }
 
   joinForm.addEventListener('submit', (e) => {
     e.preventDefault();
@@ -449,18 +633,29 @@
 
   socket.on('player:joined', (data) => {
     hasJoined = true;
-    currentPlayerAvatar = VALID_AVATARS.includes(data.avatar) ? data.avatar : VALID_AVATARS[0];
+    const serverHasGeometricAvatar =
+      data.avatar &&
+      typeof data.avatar === 'object' &&
+      typeof data.avatar.shape === 'string' &&
+      typeof data.avatar.color === 'string';
+    currentPlayerAvatar = serverHasGeometricAvatar
+      ? window.CyberCharacters.normalizeAvatar(data.avatar)
+      : window.CyberCharacters.normalizeAvatar(selectedAvatar);
+    selectedAvatar = { ...currentPlayerAvatar };
+    persistSelectedAvatar();
     sessionStorage.setItem(PLAYER_ID_KEY, data.playerId);
     sessionStorage.setItem(PLAYER_NAME_KEY, data.name);
-    sessionStorage.setItem(PLAYER_AVATAR_KEY, currentPlayerAvatar);
 
     const agentMeta = window.CyberCharacters.getAgentMeta(currentPlayerAvatar);
-    playerHeaderSub.textContent = `NODO ${data.roomCode} · ${agentMeta.name} (${data.name})`;
+    playerHeaderSub.textContent = `NODO ${data.roomCode} · ${data.name} · ${agentMeta.role}`;
     playerScorePill.textContent = `${data.score} pts`;
 
     waitAvatar.innerHTML = '';
     waitAvatar.appendChild(
-      window.CyberCharacters.createPortrait(currentPlayerAvatar, { size: 'lg' })
+      window.CyberCharacters.createAvatar(currentPlayerAvatar, {
+        view: 'normal',
+        size: 'lg'
+      })
     );
     waitName.textContent = data.name;
     waitCountText.textContent = `Agentes conectados: ${data.playerCount}`;
@@ -517,5 +712,5 @@
     joinError.classList.remove('hidden');
   });
 
-  renderAvatarPicker();
+  initAvatarBuilder();
 })();
