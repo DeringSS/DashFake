@@ -1,8 +1,7 @@
 'use strict';
 
 /**
- * 10 preguntas prácticas basadas únicamente en el documento:
- * PhishingDeepFake.pdf ("Nuevas amenazas, deepfakes e ingeniería social en la era de la IA")
+ * 10 preguntas ágiles y prácticas basadas únicamente en PhishingDeepFake.pdf:
  * - Q1-Q5: situaciones conceptuales y buenas prácticas (30 s)
  * - Q6-Q10: simulaciones educativas realistas (mezcla de casos fraudulentos y legítimos, 40 s)
  */
@@ -14,21 +13,21 @@ const QUESTIONS = [
     durationSec: 30,
     verdictType: 'concept',
     prompt:
-      'Una colaboradora recibe un aviso muy convincente para actualizar su clave en un portal externo y decide ingresarla ahí. ¿Qué mecanismo describe esta técnica?',
+      'Un aviso falso convence a Ana de ingresar su clave en un portal. ¿Qué técnica usa?',
     options: [
-      'Un programa oculto que descifra claves mediante intentos automáticos continuos en red',
-      'Una falla técnica del servidor que expone contraseñas guardadas en texto plano',
-      'Manipulación psicológica para inducir una acción voluntaria que comprometa datos',
-      'Un rastreo silencioso del teclado instalado tras visitar un sitio sin certificado'
+      'Fuerza bruta automática sobre contraseñas',
+      'Fallo del servidor que filtra claves en texto plano',
+      'Manipulación psicológica para inducir un error',
+      'Rastreo silencioso de teclado sin certificado'
     ],
     correctIndex: 2,
     explanation:
-      'El phishing se apoya en la ingeniería social: manipula psicológicamente a la persona para que entregue información o realice acciones voluntarias que vulneran su seguridad.',
+      'El phishing usa ingeniería social: manipula psicológicamente a la persona para que cometa acciones que exponen sus datos.',
     pdfSection: '¿Qué es el Phishing? (Diapositiva 4)',
     slideRef: '¿Qué es el Phishing? (Diapositiva 4)',
     signals: [
-      'Explota la confianza o la reacción cotidiana de la persona, no una intrusión técnica directa.',
-      'Busca que la víctima entregue sus credenciales por decisión propia en un formulario externo.'
+      'Aprovecha la confianza o un descuido cotidiano, no un ataque técnico directo.',
+      'Busca que la persona entregue sus credenciales voluntariamente.'
     ]
   },
   {
@@ -38,21 +37,21 @@ const QUESTIONS = [
     durationSec: 30,
     verdictType: 'concept',
     prompt:
-      'Llega un mensaje de texto cobrando ₡1.500 para liberar un envío retenido, junto con un enlace acortado tipo bit.ly. ¿Por qué los atacantes usan ese formato de enlace?',
+      'Llega un SMS cobrando ₡1.500 con enlace bit.ly. ¿Para qué acortan el enlace?',
     options: [
-      'Para ocultar la dirección de destino real y dificultar su revisión previa',
-      'Para acelerar la descarga del comprobante sin consumir tantos datos móviles',
-      'Para comprimir el certificado digital y validarlo antes en teléfonos antiguos',
-      'Para evitar que el operador de telefonía cobre tarifa por mensaje largo'
+      'Ocultar el destino real y evitar su revisión',
+      'Acelerar descargas en redes móviles lentas',
+      'Comprimir el certificado digital del navegador web',
+      'Evitar cobros extra por mensajes de texto largos'
     ],
     correctIndex: 0,
     explanation:
-      'En el smishing se emplean enlaces acortados (como bit.ly o tinyurl) para esconder el dominio verdadero al que será redirigida la víctima, combinándolo con montos bajos como ₡1.500.',
+      'En smishing se usan acortadores (bit.ly, tinyurl) para esconder el dominio verdadero junto con cobros bajos como ₡1.500.',
     pdfSection: 'Smishing: phishing por SMS y WhatsApp (Diapositiva 5)',
     slideRef: 'Smishing: phishing por SMS y WhatsApp (Diapositiva 5)',
     signals: [
-      'Los acortadores impiden distinguir a simple vista si el dominio pertenece a la empresa real.',
-      'Suele acompañarse de un pago pequeño para aparentar bajo riesgo y apurar el clic.'
+      'Los acortadores impiden ver si la URL pertenece a la empresa real.',
+      'Usan montos pequeños para aparentar bajo riesgo y apurar el clic.'
     ]
   },
   {
@@ -62,21 +61,21 @@ const QUESTIONS = [
     durationSec: 30,
     verdictType: 'concept',
     prompt:
-      'Una gerencia publica cápsulas informativas de veinte segundos en redes abiertas. ¿Qué riesgo facilita este material ante técnicas de suplantación con IA?',
+      'Un jefe sube audios de 20 s en redes abiertas. ¿Qué riesgo facilita ese material?',
     options: [
-      'Facilita deducir horarios internos y claves de respaldo a partir de saludos grabados',
-      'Habilita el ingreso al buzón corporativo cuando el equipo usa bloqueo biométrico',
-      'Permite alterar metadatos del sitio web donde se subió cada video público',
-      'Aporta muestras suficientes, pues con pocos segundos de audio se imita una voz'
+      'Deducir horarios internos y claves desde esos clips',
+      'Abrir su buzón corporativo con biometría',
+      'Alterar los metadatos del sitio web corporativo',
+      'Clonar su voz con apenas unos segundos de audio'
     ],
     correctIndex: 3,
     explanation:
-      'Con apenas unos pocos segundos de audio disponible públicamente, los modelos de inteligencia artificial pueden clonar la voz de un jefe o familiar para emitir instrucciones falsas.',
+      'Con pocos segundos de audio público, una IA puede imitar la voz de un jefe o familiar para pedir transferencias o datos.',
     pdfSection: 'Deepfake: videos y voces falsas (Diapositiva 7)',
     slideRef: 'Deepfake: videos y voces falsas (Diapositiva 7)',
     signals: [
-      'No hacen falta horas de estudio: clips cortos en redes bastan para sintetizar una voz convincente.',
-      'Por eso una voz familiar no garantiza autenticidad si el pedido rompe procedimientos.'
+      'Clips breves en redes bastan para entrenar una voz clonada.',
+      'Una voz familiar no garantiza legitimidad si cambia el procedimiento.'
     ]
   },
   {
@@ -86,21 +85,21 @@ const QUESTIONS = [
     durationSec: 30,
     verdictType: 'concept',
     prompt:
-      'Al revisar un video breve donde un supuesto director autoriza cambiar una cuenta de proveedor, ¿qué detalle técnico ayuda a descubrir una alteración con IA?',
+      'Un video pide cambiar una cuenta bancaria. ¿Qué pista delata un deepfake visual?',
     options: [
-      'El uso de cámara frontal en un ángulo elevado respecto al fondo de la oficina',
-      'Bordes del rostro borrosos, parpadeo extraño y sombras poco consistentes',
-      'Una compresión ligera que reduce la nitidez general al enviar el archivo por chat',
-      'La ausencia del logotipo corporativo en la esquina superior del video'
+      'Uso de cámara frontal desde un ángulo elevado',
+      'Bordes borrosos, parpadeo y sombras raras',
+      'Ligera compresión de archivo al reenviar por chat',
+      'Falta de logo corporativo en la esquina'
     ],
     correctIndex: 1,
     explanation:
-      'En imágenes y videos generados o alterados con IA suelen aparecer bordes faciales difusos, parpadeo poco natural e iluminación o sombras que no coinciden con la escena.',
+      'Los deepfakes visuales suelen mostrar contornos del rostro borrosos, parpadeo extraño e iluminación o sombras inconsistentes.',
     pdfSection: 'Cómo detectar un deepfake (Diapositiva 8)',
     slideRef: 'Cómo detectar un deepfake (Diapositiva 8)',
     signals: [
-      'Pistas visuales clave: contorno del rostro borroso y frecuencia irregular de parpadeo.',
-      'Inconsistencia entre la luz que ilumina la cara y las sombras del entorno.'
+      'Bordes faciales difusos y frecuencia de parpadeo poco natural.',
+      'Sombras o iluminación que no coinciden con el entorno.'
     ]
   },
   {
@@ -110,21 +109,21 @@ const QUESTIONS = [
     durationSec: 30,
     verdictType: 'concept',
     prompt:
-      'Una persona que dice ser de soporte pide instalar un programa de control remoto para resolver un incidente antes de cerrar planilla. ¿Cuál es la respuesta adecuada?',
+      'Soporte pide control remoto urgente antes del cierre. ¿Qué debes hacer primero?',
     options: [
-      'Permitir acceso temporal solo en modo lectura mientras se supervisa la pantalla',
-      'Responder el mismo chat solicitando una captura del carné laboral vigente',
-      'Compartir únicamente el usuario de red y esperar a que reinicie la sesión activa',
-      'Detenerse sin interactuar, validar por un canal oficial conocido y reportar'
+      'Dar acceso en solo lectura bajo supervisión',
+      'Pedir foto de su carné laboral en ese mismo chat',
+      'Enviar solo tu usuario y esperar reinicio',
+      'Frenar, verificar por canal oficial y reportar'
     ],
     correctIndex: 3,
     explanation:
-      'Ninguna entidad seria exige software de acceso remoto bajo presión. Las buenas prácticas indican detenerse y analizar, no interactuar, confirmar por otro canal oficial y reportar de inmediato.',
+      'Ninguna entidad seria pide instalar control remoto bajo presión. Detente, verifica por un canal oficial conocido y reporta.',
     pdfSection: 'Buenas prácticas digitales (Diapositiva 10)',
     slideRef: 'Buenas prácticas digitales (Diapositiva 10)',
     signals: [
-      'Paso 1 y 2: detenerse antes de actuar y verificar por un número o canal ya conocido.',
-      'Paso 3 y 5: cortar la interacción sospechosa y reportar el intento al equipo encargado.'
+      'Detenerse y validar por el teléfono o portal oficial ya conocido.',
+      'Cortar el contacto sospechoso y reportar de inmediato.'
     ]
   },
   {
@@ -133,8 +132,7 @@ const QUESTIONS = [
     badge: 'IDENTIFICA · LLAMADA DE VOZ',
     durationSec: 40,
     verdictType: 'fraud',
-    prompt:
-      'Contesta la llamada entrante y analiza el procedimiento que propone la operadora. ¿Cómo evalúas este contacto?',
+    prompt: 'Contesta a Sofía (Banco Aurora). ¿Cómo evalúas esta llamada?',
     media: {
       kind: 'voice_call',
       simulationLabel: 'Simulación educativa',
@@ -148,20 +146,19 @@ const QUESTIONS = [
         'Buenas tardes, eh... le habla Sofía Vargas del área de monitoreo de Banco Aurora. Mire, le llamo rapidito porque nos saltó un cargo inusual en su tarjeta hace unos minutos... nada grave todavía, pero sí ocupamos bloquearlo antes del cierre del sistema. Para anularlo desde aquí, le acabo de enviar un código de seis dígitos por mensaje de texto; ¿me lo puede dictar apenas le llegue, por favor?'
     },
     options: [
-      'Es vishing: pide dictar un código SMS con apuro en lugar de validarlo en canales oficiales',
-      'Es preventivo y seguro: el banco requiere ese código temporal para bloquear cargos a tiempo',
-      'Es legítimo: al llamar desde un número fijo local no existe riesgo de suplantación vocal',
-      'Es dudoso solo si solicita la clave completa de la banca web además del pin'
+      'Vishing: pide código SMS con apuro sin validar',
+      'Segura: el banco pide ese PIN para anular cargos',
+      'Legítima: desde un número fijo local no hay riesgo',
+      'Riesgosa solo si además pide tu clave web'
     ],
     correctIndex: 0,
     explanation:
-      'Aunque el tono sea amable y calmado, pedir códigos de verificación recibidos por SMS con urgencia moderada para "anular" movimientos es un ataque clásico de vishing.',
+      'Aunque el tono sea cordial, pedir códigos SMS por teléfono con apuro para "anular" cargos es un ataque típico de vishing.',
     pdfSection: 'Vishing: llamadas telefónicas fraudulentas (Diapositiva 6)',
     slideRef: 'Vishing: llamadas telefónicas fraudulentas (Diapositiva 6)',
     signals: [
-      'Solicita dictar un código SMS/2FA por teléfono bajo pretexto de anular un movimiento.',
-      'Presiona con el "cierre del sistema" para evitar que cuelgues y llames al número oficial.',
-      'Falso soporte bancario con tono cordial para no levantar sospechas inmediatas.'
+      'Pide dictar un código SMS/2FA para supuestamente anular un movimiento.',
+      'Usa el "cierre del sistema" como presión para evitar que verifiques.'
     ]
   },
   {
@@ -170,35 +167,33 @@ const QUESTIONS = [
     badge: 'IDENTIFICA · CORREO ELECTRÓNICO',
     durationSec: 40,
     verdictType: 'legit',
-    prompt:
-      'Revisa con cuidado el remitente y el contenido de este correo electrónico. ¿Cuál es la evaluación correcta?',
+    prompt: 'Revisa remitente y contenido del correo. ¿Cómo lo clasificas?',
     media: {
       kind: 'email_sim',
       simulationLabel: 'Simulación educativa',
       fromName: 'Avisos Cooperativa Brisa',
       fromEmail: 'avisos@cooperativabrisa.cr',
-      toEmail: 'personas.asociadas@empresa-ficticia.cr',
-      subject: 'Aviso de mantenimiento programado · domingo 02:00 a 04:00 h',
+      toEmail: 'socios@empresa-ficticia.cr',
+      subject: 'Mantenimiento programado · domingo 02:00 a 04:00 h',
       timestamp: 'Hoy · 10:14',
       body:
-        'Estimada persona asociada: le informamos que este domingo realizaremos mantenimiento preventivo en nuestra plataforma en línea entre las 02:00 y 04:00 horas. Durante ese lapso el acceso permanecerá inactivo. Este correo es únicamente informativo: no incluye enlaces, archivos adjuntos ni solicitudes de claves o códigos. Si requiere soporte posterior, ingrese directamente desde su aplicación habitual o llame al número impreso en su tarjeta.',
+        'Estimado asociado: este domingo habrá mantenimiento en nuestra plataforma de 02:00 a 04:00 h. Este correo es solo informativo: no trae enlaces, adjuntos ni pide claves. Si ocupa ayuda, ingrese desde su app habitual o llame al número de su tarjeta.',
       referenceNote: 'Dominio institucional ficticio: cooperativabrisa.cr'
     },
     options: [
-      'Es phishing porque anuncia una suspensión del servicio fuera del horario de oficina',
-      'Es legítimo: usa el dominio oficial, informa sin apuro y no pide datos ni enlaces',
-      'Es fraudulento porque las entidades financieras no avisan mantenimientos por correo',
-      'Es sospechoso porque no incluye el nombre completo del cliente ni enlace directo'
+      'Phishing, por avisar mantenimiento en madrugada',
+      'Legítimo: dominio oficial, sin links ni datos',
+      'Fraude: los bancos no notifican cortes por correo',
+      'Sospechoso por no llevar tu nombre real'
     ],
     correctIndex: 1,
     explanation:
-      'No todo aviso bancario es ataque: este correo legítimo proviene del dominio oficial ficticio, no adjunta archivos ni enlaces extraños, no presiona por dinero ni pide contraseñas.',
+      'Este correo legítimo coincide con el dominio oficial ficticio, no incluye enlaces ni adjuntos raros y no solicita claves ni dinero.',
     pdfSection: 'Cómo identificar una amenaza (Diapositiva 9)',
     slideRef: 'Cómo identificar una amenaza (Diapositiva 9)',
     signals: [
-      'Remitente coherente con el dominio oficial ficticio (cooperativabrisa.cr).',
-      'Sin enlaces sospechosos, sin adjuntos inesperados ni solicitud de datos personales.',
-      'Redacción informativa sin presión para actuar rápido ni ofertas irreales.'
+      'Remitente coherente con el dominio oficial (cooperativabrisa.cr).',
+      'Sin enlaces externos, sin archivos inesperados ni solicitud de datos.'
     ]
   },
   {
@@ -207,8 +202,7 @@ const QUESTIONS = [
     badge: 'IDENTIFICA · VOZ CLONADA',
     durationSec: 40,
     verdictType: 'fraud',
-    prompt:
-      'Escucha la llamada del supuesto gerente financiero. ¿Qué combinación de pistas advierte un fraude con voz clonada?',
+    prompt: 'Escucha al supuesto gerente Andrés. ¿Qué pistas delatan fraude?',
     media: {
       kind: 'voice_call',
       simulationLabel: 'Simulación educativa',
@@ -222,20 +216,19 @@ const QUESTIONS = [
         'Hola, ¿qué tal? Soy Andrés... mirá, te llamo desde este número alterno porque mi línea principal se quedó sin señal aquí en la reunión. Ocupo un favor rápido con el proveedor de logística: cambiaron la cuenta bancaria esta mañana y ocupan el depósito hoy mismo antes de las cuatro. Por favor manejalo solo vos por ahora para no atrasar el cierre; ahorita te paso la cuenta nueva por mensaje.'
     },
     options: [
-      'Que mencione al proveedor habitual y pida completar el trámite antes del cierre diario',
-      'Que realice la llamada en horas laborales mientras asiste a una reunión externa',
-      'Cambio de número, nueva cuenta bancaria, presión de tiempo y petición de reserva',
-      'Que use lenguaje cercano y omita leer el número de cédula jurídica completo'
+      'Mencionar al proveedor habitual antes del cierre',
+      'Llamar en jornada laboral desde una reunión',
+      'Otro número, cuenta nueva, apuro y secreto',
+      'Hablar cercano sin leer cédula jurídica'
     ],
     correctIndex: 2,
     explanation:
-      'Incluso si la voz suena natural y cercana, el contexto delata la suplantación: cambio repentino de canal o número, cuenta bancaria nueva, urgencia y pedido de mantenerlo en reserva.',
+      'Aunque la voz suene cercana, la combinación de otro número, cambio de cuenta bancaria, urgencia y secreto delata el deepfake.',
     pdfSection: 'Cómo detectar un deepfake (Diapositiva 8)',
     slideRef: 'Cómo detectar un deepfake (Diapositiva 8)',
     signals: [
-      'Cambio de canal o número habitual excusándose con falta de señal.',
-      'Cambio inesperado de cuenta bancaria para transferir el mismo día.',
-      'Solicitud de manejarlo sin consultar a otros ("manejalo solo vos por ahora").'
+      'Cambio de número excusándose con falta de señal.',
+      'Cuenta bancaria nueva para transferir el mismo día sin consultar a otros.'
     ]
   },
   {
@@ -244,8 +237,7 @@ const QUESTIONS = [
     badge: 'IDENTIFICA · MENSAJE SUTIL',
     durationSec: 40,
     verdictType: 'fraud',
-    prompt:
-      'Aunque el mensaje está bien redactado y sin amenazas extremas, ¿qué señales revelan un intento de smishing?',
+    prompt: 'Sin errores de ortografía, ¿qué señales revelan este SMS fraudulento?',
     media: {
       kind: 'message_sim',
       simulationLabel: 'Simulación educativa',
@@ -253,24 +245,23 @@ const QUESTIONS = [
       sender: 'Envíos NubeCR · +506 7000-9244',
       timestamp: '13:42',
       message:
-        'Buenas tardes. Su envío #NB-4821 presenta un ajuste pendiente de ₡1.500 por reexpedición de ruta. Para coordinar la entrega de hoy antes de las 15:00 h, confirme su dirección en: envios-nubecr.net/reprogramar',
-      referenceNote: 'Sitio web oficial ficticio de la empresa: nubecr.cr'
+        'Su envío #NB-4821 tiene un ajuste pendiente de ₡1.500. Para entrega hoy antes de las 15:00 h, confirme en: envios-nubecr.net/reprogramar',
+      referenceNote: 'Sitio web oficial ficticio: nubecr.cr'
     },
     options: [
-      'Que informe la hora límite de entrega antes de las tres de la tarde',
-      'Que use un número de guía alfanumérico corto dentro del primer aviso',
-      'Que envíe el aviso por mensajería instantánea en lugar de enviar una carta formal',
-      'Cobro pequeño para liberar envío, plazo corto y dominio envios-nubecr.net'
+      'Indicar hora límite a las tres de hoy',
+      'Usar un código de envío alfanumérico corto',
+      'Mandar notificación por SMS en vez de carta física',
+      'Cobro de ₡1.500, apuro y envios-nubecr.net'
     ],
     correctIndex: 3,
     explanation:
-      'Los mensajes actuales evitan errores ortográficos obvios. Aquí las pistas sutiles son el monto bajo de ₡1.500 para liberar la entrega, la ventana corta hasta las 15:00 h y el dominio alterno envios-nubecr.net.',
+      'El cobro bajo de ₡1.500, el límite antes de las 15:00 h y el dominio alterado envios-nubecr.net revelan el smishing.',
     pdfSection: 'Smishing: phishing por SMS y WhatsApp (Diapositiva 5)',
     slideRef: 'Smishing: phishing por SMS y WhatsApp (Diapositiva 5)',
     signals: [
-      'Dominio ligeramente alterado: envios-nubecr.net en lugar del oficial nubecr.cr.',
-      'Cobro pequeño (₡1.500) como pretexto para liberar un paquete.',
-      'Ventana horaria ajustada (antes de las 15:00 h) desde un remitente móvil externo.'
+      'Dominio alterado (envios-nubecr.net en lugar del oficial nubecr.cr).',
+      'Cobro pequeño de ₡1.500 con plazo corto desde un remitente móvil.'
     ]
   },
   {
@@ -279,8 +270,7 @@ const QUESTIONS = [
     badge: 'IDENTIFICA · LLAMADA DE SOPORTE',
     durationSec: 40,
     verdictType: 'legit',
-    prompt:
-      'Atiende esta llamada de seguimiento técnico. Con base en las buenas prácticas, ¿cómo debes clasificarla?',
+    prompt: 'Escucha a Daniela de Mesa de Ayuda TI. ¿Qué indica el protocolo?',
     media: {
       kind: 'voice_call',
       simulationLabel: 'Simulación educativa',
@@ -294,20 +284,19 @@ const QUESTIONS = [
         'Hola, buenas tardes. Te habla Daniela Rojas de la mesa de ayuda de Industrias Solís, en seguimiento al tiquete que abriste ayer sobre el acceso al correo. Eh... solo te aviso que ya habilitamos el restablecimiento desde el portal interno habitual. No ocupo tu contraseña ni instalar ningún programa; cuando tengas un chance entrás directo a la intranet y completás el cambio desde ahí, ¿de acuerdo?'
     },
     options: [
-      'Legítima: da seguimiento sin pedir claves ni acceso remoto y remite al portal',
-      'Fraudulenta: cualquier llamada del área de soporte técnico busca engañar al usuario',
-      'Riesgosa: las mesas de ayuda no deben avisar por teléfono cuando resuelven un caso',
-      'Sospechosa: solo es segura si exige dictar un código de acceso por teléfono'
+      'Legítima: sigue tu tiquete y remite a intranet',
+      'Fraude: toda llamada de soporte busca engañar',
+      'Riesgosa: mesas de ayuda no avisan cierres por voz',
+      'Dudosa si no te pide un código SMS al final'
     ],
     correctIndex: 0,
     explanation:
-      'Un soporte técnico legítimo da seguimiento a una solicitud previa, no solicita contraseñas ni códigos 2FA, no pide instalar control remoto y dirige al canal interno ya conocido sin apuros.',
+      'Un soporte legítimo da seguimiento a tu tiquete sin pedir claves, códigos ni control remoto, y te remite a la intranet habitual.',
     pdfSection: 'Vishing: llamadas telefónicas fraudulentas (Diapositiva 6)',
     slideRef: 'Vishing: llamadas telefónicas fraudulentas (Diapositiva 6)',
     signals: [
-      'No pide contraseñas, códigos SMS ni instalación de programas de acceso remoto.',
-      'Remite al usuario a su portal interno habitual sin imponer plazos ni amenazas.',
-      'Corresponde al seguimiento de un tiquete previo sin desviar a enlaces externos.'
+      'No solicita contraseñas, códigos 2FA ni acceso remoto.',
+      'Remite al portal interno habitual sin apuros ni enlaces externos.'
     ]
   }
 ];
